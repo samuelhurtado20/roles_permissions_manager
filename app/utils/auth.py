@@ -21,6 +21,10 @@ def create_access_token(
 ) -> str:
     """Create a JWT access token."""
     to_encode = data.copy()
+    # python-jose rejects non-string `sub` claims on decode; normalize
+    # integer subjects (used throughout this project's docs/helpers).
+    if to_encode.get("sub") is not None:
+        to_encode["sub"] = str(to_encode["sub"])
     if expires_delta:
         expire = time.time() + expires_delta
     else:
@@ -66,9 +70,13 @@ def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    user_id: int = payload.get("sub")
-
-    if user_id is None:
+    # python-jose validates that `sub` is a string; accept both the
+    # RFC-compliant string form and the integer form used by existing
+    # token helpers/docs in this project.
+    raw_user_id = payload.get("sub")
+    try:
+        user_id = int(raw_user_id)
+    except (TypeError, ValueError):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid authentication credentials",

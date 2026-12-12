@@ -30,6 +30,13 @@ class Settings(BaseSettings):
     RATE_LIMIT_REQUESTS: int = 10
     RATE_LIMIT_WINDOW: int = 300
 
+    # UBV document ingestion (RAG) settings
+    UBV_DOCS_RAW_DIR: str = "ubv_docs/raw"
+    UBV_DOCS_PROCESSED_DIR: str = "ubv_docs/processed"
+    CHUNK_SIZE_TOKENS: int = 800
+    CHUNK_OVERLAP_TOKENS: int = 100
+    EMBEDDING_BATCH_SIZE: int = 100
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

@@ -120,6 +120,36 @@ class OpenAIClient:
             self.circuit_breaker.record_failure()
             raise RuntimeError(f"OpenAI embedding API request failed: {exc}") from exc
 
+    async def generate_embeddings_batch(self, texts: list[str]) -> list[list[float]]:
+        """Generate embeddings for many texts in batches of EMBEDDING_BATCH_SIZE.
+
+        Reuses the same circuit breaker as single embeddings: the breaker
+        is checked before every batch, each batch outcome is recorded,
+        and failures raise RuntimeError. Results preserve input order.
+        """
+        embeddings: list[list[float]] = []
+        batch_size = max(settings.EMBEDDING_BATCH_SIZE, 1)
+
+        for start in range(0, len(texts), batch_size):
+            batch = texts[start:start + batch_size]
+            if not self.circuit_breaker.allow_request():
+                raise RuntimeError("OpenAI API circuit breaker is open")
+
+            try:
+                response = await self.client.embeddings.create(
+                    model=settings.EMBEDDING_MODEL,
+                    input=batch,
+                )
+                self.circuit_breaker.record_success()
+            except (APITimeoutError, RateLimitError, APIError) as exc:
+                self.circuit_breaker.record_failure()
+                raise RuntimeError(f"OpenAI embedding API request failed: {exc}") from exc
+
+            ordered = sorted(response.data, key=lambda item: item.index)
+            embeddings.extend(item.embedding for item in ordered)
+
+        return embeddings
+
     def is_available(self) -> bool:
         """Check if the OpenAI API is currently reachable."""
         return self.circuit_breaker.allow_request()

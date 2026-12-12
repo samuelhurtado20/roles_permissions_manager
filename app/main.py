@@ -7,6 +7,7 @@ from app.api.routes.openai import router as openai_router
 from app.api.routes.roles import router as roles_router
 from app.api.routes.permissions import router as permissions_router
 from app.api.routes.chat import router as chat_router
+from app.api.routes.documents import router as documents_router
 from app.utils.errors import ErrorHandlingMiddleware
 from app.utils.metrics import MetricsMiddleware
 
@@ -38,6 +39,7 @@ def create_app() -> FastAPI:
     app.include_router(roles_router)
     app.include_router(permissions_router)
     app.include_router(chat_router)
+    app.include_router(documents_router)
 
     @app.get("/")
     async def root():
