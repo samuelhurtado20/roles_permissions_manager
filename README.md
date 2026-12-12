@@ -91,6 +91,7 @@ openrouter/
 - **OpenAI API** integration for text generation and embeddings
 - **User authentication** system with password hashing and JWT tokens
 - **Semantic cache** with vector similarity search for instant cached responses
+- **UBV document ingestion (RAG)**: batch pipeline over `ubv_docs/raw/` → `ubv_docs/processed/` with SHA-256 dedup, PyMuPDF extraction, article-aware chunking (`tiktoken`), batched embeddings and pgvector storage (HNSW cosine + Spanish GIN full-text indexes); requires `pgvector/pgvector:pg15` for the `db` service in `docker-compose.yml`
 - **Role-based access control** (ADMIN, STANDARD, GUEST, AUDITOR)
 - **Rate limiting** (configurable per-user sliding window)
 - **Circuit breaker** pattern for OpenAI API resilience
@@ -113,6 +114,11 @@ openrouter/
 - `POST /chat/` - Submit a question (returns cached answer or routes to OpenAI)
 - `GET /chat/history` - Get paginated chat history
 - `DELETE /chat/{record_id}` - Invalidate a cache record (admin only)
+
+### Documents (UBV RAG ingestion)
+- `POST /documents/process` - Ingest every new `.pdf`/`.md`/`.txt` in `UBV_DOCS_RAW_DIR` (admin only): SHA-256 dedup → text extraction → semantic chunking → batched embeddings → transactional persist in `ubv_document_chunks` → move to `UBV_DOCS_PROCESSED_DIR`. Returns a per-file batch summary (`processed` / `skipped_duplicate` / `failed`)
+- `GET /documents/` - List registered documents (admin or auditor, paginated)
+- `DELETE /documents/{document_id}` - Delete a document and its chunks in cascade (admin only)
 
 ### Roles
 - `POST /roles/` - Create a new role
@@ -150,6 +156,11 @@ openrouter/
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | Token expiration time | 30 |
 | `RATE_LIMIT_REQUESTS` | Max requests per user window | 10 |
 | `RATE_LIMIT_WINDOW` | Rate limit window in seconds | 300 |
+| `UBV_DOCS_RAW_DIR` | UBV documents ingestion input dir | `ubv_docs/raw` |
+| `UBV_DOCS_PROCESSED_DIR` | UBV documents destination dir after ingestion | `ubv_docs/processed` |
+| `CHUNK_SIZE_TOKENS` | Target chunk size for document ingestion | 800 |
+| `CHUNK_OVERLAP_TOKENS` | Overlap between consecutive chunks | 100 |
+| `EMBEDDING_BATCH_SIZE` | Texts per embedding batch request | 100 |
 
 ## Database Migrations
 
