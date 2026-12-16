@@ -1,3 +1,4 @@
+import httpx
 from openai import AsyncOpenAI
 
 from app.core.config import settings
@@ -7,7 +8,11 @@ class OpenAIService:
     """Service for interacting with the OpenAI API."""
 
     def __init__(self):
-        self.client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
+        http_client = httpx.AsyncClient()
+        self.client = AsyncOpenAI(
+            api_key=settings.OPENAI_API_KEY,
+            http_client=http_client,
+        )
 
     async def generate(self, prompt: str) -> str:
         """Generate a completion from OpenAI."""
