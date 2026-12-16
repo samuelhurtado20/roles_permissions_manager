@@ -33,6 +33,8 @@ class JsonFormatter(logging.Formatter):
             log_entry["latency_ms"] = record.latency_ms
         if getattr(record, "correlation_id", None):
             log_entry["correlation_id"] = record.correlation_id
+        if getattr(record, "error_type", None):
+            log_entry["error_type"] = record.error_type
 
         return json.dumps(log_entry)
 

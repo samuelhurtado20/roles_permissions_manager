@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     CHUNK_OVERLAP_TOKENS: int = 100
     EMBEDDING_BATCH_SIZE: int = 100
 
+    # Circuit breaker settings
+    CIRCUIT_BREAKER_THRESHOLD: int = 5
+    CIRCUIT_BREAKER_TIMEOUT: int = 30
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
