@@ -19,25 +19,26 @@ from app.services.documents import (
     RawDirUnavailableError,
 )
 from app.utils.auth import get_current_user
+from app.utils.rbac import require_admin, require_role
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
 
 def require_admin(user: User) -> None:
     """403 unless the authenticated user has the ADMIN role."""
-    if user.role is None or user.role.name != "ADMIN":
+    if user.role is None or user.role.name != "admin":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only administrators can perform this operation",
         )
 
 
-def require_admin_or_auditor(user: User) -> None:
-    """403 unless the authenticated user is ADMIN or AUDITOR."""
-    if user.role is None or user.role.name not in ("ADMIN", "AUDITOR"):
+def require_admin_or_read(user: User) -> None:
+    """403 unless the authenticated user is ADMIN, ALUMNO, or READER."""
+    if user.role is None or user.role.name not in ("admin", "alumno", "reader"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only administrators and auditors can perform this operation",
+            detail="Only administrators, students, and readers can perform this operation",
         )
 
 
@@ -77,8 +78,8 @@ def list_documents(
     limit: int = Query(default=20, le=100),
     offset: int = Query(default=0, ge=0),
 ):
-    """List registered documents (ADMIN or AUDITOR), paginated."""
-    require_admin_or_auditor(user)
+    """List registered documents (ADMIN, ALUMNO, READER), paginated."""
+    require_admin_or_read(user)
     return DocumentIngestionService(db).list_documents(limit=limit, offset=offset)
 
 

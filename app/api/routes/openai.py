@@ -1,9 +1,13 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
+
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
+from app.models.user import User
 from app.schemas.openai import PromptRequest, PromptResponse
 from app.api.deps import get_openai_service
+from app.utils.auth import get_current_user
+from app.utils.rbac import require_role
 
 router = APIRouter(prefix="/openai", tags=["openai"])
 
@@ -12,7 +16,8 @@ router = APIRouter(prefix="/openai", tags=["openai"])
 async def generate(
     request: PromptRequest,
     service=Depends(get_openai_service),
+    current_user: User = Depends(require_role("admin", "alumno")),
 ):
-    """Send a prompt to OpenAI and return the response."""
+    """Send a prompt to OpenAI and return the response. Admin and alumno only."""
     response = await service.generate(request.prompt)
     return PromptResponse(response=response, model=service.client.api_key and "gpt-4o-mini")

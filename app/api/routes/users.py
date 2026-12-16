@@ -1,55 +1,94 @@
 from typing import List
-from fastapi import APIRouter, HTTPException, status
 
-from app.services.user_service import UserService
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+
+from app.db.session import get_db
+from app.models.user import User
 from app.schemas.user import UserCreate, UserOut
+from app.services.user_service import UserService
+from app.utils.auth import get_current_user, check_role
+from app.utils.rbac import require_admin, require_role
 
 router = APIRouter(prefix="/users", tags=["users"])
 
 
 @router.post("/", response_model=UserOut, status_code=status.HTTP_201_CREATED)
-def create_user(user: UserCreate):
-    """Create a new user."""
+def create_user(user: UserCreate, current_user: User = Depends(require_admin)):
+    """Create a new user. Admin only."""
     service = UserService()
     return service.create(user)
 
 
 @router.get("/", response_model=List[UserOut])
-def list_users(skip: int = 0, limit: int = 100):
-    """List users."""
+def list_users(
+    skip: int = 0,
+    limit: int = 100,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """List users. All authenticated roles can access."""
     service = UserService()
     return service.list(skip=skip, limit=limit)
 
 
 @router.get("/{user_id}", response_model=UserOut)
-def get_user(user_id: int):
-    """Get a user by ID."""
+def get_user(
+    user_id: int,
+    current_user: User = Depends(get_current_user),
+):
+    """Get a user by ID. Admin can view any; alumno/reader can view their own."""
     service = UserService()
-    user = service.get(user_id=user_id)
-    if not user:
+    target = service.get(user_id=user_id)
+    if not target:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="User not found",
         )
-    return user
+    # Admin can view any user; others can only view their own
+    if current_user.role and current_user.role.name == "admin":
+        return target
+    if current_user.id == target.id and current_user.role.name in ("alumno", "reader"):
+        return target
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Not authorized to view this user",
+    )
 
 
 @router.put("/{user_id}", response_model=UserOut)
-def update_user(user_id: int, user: UserCreate):
-    """Update a user."""
+def update_user(
+    user_id: int,
+    user: UserCreate,
+    current_user: User = Depends(get_current_user),
+):
+    """Update a user. Admin can update any; alumno can update their own."""
     service = UserService()
-    updated = service.update(user_id=user_id, user_data=user)
-    if not updated:
+    target = service.get(user_id=user_id)
+    if not target:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="User not found",
         )
-    return updated
+    # Admin can update any user; others can only update their own
+    if current_user.role and current_user.role.name == "admin":
+        updated = service.update(user_id=user_id, user_data=user)
+        return updated
+    if current_user.id == target.id and current_user.role.name in ("alumno", "reader"):
+        updated = service.update(user_id=user_id, user_data=user)
+        return updated
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Not authorized to update this user",
+    )
 
 
 @router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_user(user_id: int):
-    """Delete a user."""
+def delete_user(
+    user_id: int,
+    current_user: User = Depends(require_admin),
+):
+    """Delete a user. Admin only."""
     service = UserService()
     deleted = service.delete(user_id=user_id)
     if not deleted:

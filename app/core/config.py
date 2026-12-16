@@ -41,6 +41,11 @@ class Settings(BaseSettings):
     CIRCUIT_BREAKER_THRESHOLD: int = 5
     CIRCUIT_BREAKER_TIMEOUT: int = 30
 
+    # Default admin user (seeded at startup)
+    DEFAULT_ADMIN_EMAIL: str = "samuelhurtado20@gmail.com"
+    DEFAULT_ADMIN_NAME: str = "samuel hurtado"
+    DEFAULT_ADMIN_PASSWORD: str = ""
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

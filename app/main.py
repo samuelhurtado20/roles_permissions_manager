@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -10,6 +12,15 @@ from app.api.routes.chat import router as chat_router
 from app.api.routes.documents import router as documents_router
 from app.utils.errors import ErrorHandlingMiddleware
 from app.utils.metrics import MetricsMiddleware
+from app.services.default_seed import seed_default_data
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Startup and shutdown events for the FastAPI application."""
+    # Startup: seed default data (roles, permissions, default admin user)
+    seed_default_data()
+    yield
 
 
 def create_app() -> FastAPI:
@@ -18,6 +29,7 @@ def create_app() -> FastAPI:
         title=settings.APP_NAME,
         debug=settings.APP_DEBUG,
         version="1.0.0",
+        lifespan=lifespan,
     )
 
     # CORS middleware
