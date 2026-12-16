@@ -15,6 +15,8 @@ from app.db.session import SessionLocal
 from app.models.role import Role, role_permissions as role_permissions_table
 from app.models.permission import Permission
 from app.models.user import User
+from app.schemas.role import RoleCreate
+from app.schemas.user import UserCreate
 from app.services.role_service import RoleService
 from app.services.user_service import UserService
 
@@ -125,7 +127,7 @@ def ensure_roles(db: Session) -> int:
     for name, description in role_defs:
         existing = db.query(Role).filter(Role.name == name).first()
         if not existing:
-            RoleService().create({"name": name, "description": description})
+            RoleService().create(RoleCreate(name=name, description=description))
             created += 1
     if created:
         db.commit()
@@ -188,11 +190,7 @@ def ensure_default_user(db: Session) -> None:
 
     user_service = UserService()
     try:
-        user_service.create(
-            email=email,
-            name=name,
-            password=password,
-        )
+        user_service.create(UserCreate(email=email, name=name, password=password))
         logger.info("Default user created (email=%s, name=%s)", email, name)
     except ValueError as e:
         if "Email already registered" in str(e):

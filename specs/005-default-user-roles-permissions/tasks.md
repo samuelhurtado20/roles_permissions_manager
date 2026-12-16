@@ -42,7 +42,7 @@ description: "Task list template for feature implementation"
 
 ⚠️ CRITICAL: No user story work can begin until this phase is complete
 
-- [X] T003 [P] Create seed service `app/services/default_seed.py` with idempotent get-or-create functions for roles, permissions, role-permission mappings, and the default user (see research.md Decision 4)
+- [X] T003 [P] Create seed service `app/services/default_seed.py` with idempotent get-or-create functions for roles, permissions, role-permission mappings, and the default user (fixed RoleCreate/UserCreate Pydantic usage per validation error)
 - [X] T004 [P] Implement RBAC enforcement on existing route handlers in `app/api/routes/` (users, roles, permissions, chat, documents, openai) per the authorization matrix in `specs/005-default-user-roles-permissions/contracts/auth-rbac.md`
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
