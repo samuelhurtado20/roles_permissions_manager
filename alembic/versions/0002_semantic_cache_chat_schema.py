@@ -7,7 +7,8 @@ Create Date: 2026-10-26 00:00:00.000000
 """
 from alembic import op
 import sqlalchemy as sa
-import sqlalchemy.dialects.postgresql as pg
+from pgvector.sqlalchemy import Vector
+from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 
 # revision identifiers, used by Alembic.
 revision = '0002_semantic_cache_chat_schema'
@@ -15,14 +16,18 @@ down_revision = '0001_initial_schema'
 branch_labels = None
 depends_on = None
 
+
 def upgrade():
+    # Add pgvector extension if not already present
+    op.execute("CREATE EXTENSION IF NOT EXISTS vector")
+
     # Create chat_records table with pgvector extension
     op.create_table(
         'chat_records',
-        sa.Column('id', pg.UUID(as_uuid=True), primary_key=True, server_default=sa.text('gen_random_uuid()')),
+        sa.Column('id', PG_UUID(as_uuid=True), primary_key=True, server_default=sa.text('gen_random_uuid()')),
         sa.Column('user_id', sa.Integer(), sa.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True),
         sa.Column('question', sa.Text(), nullable=False),
-        sa.Column('embedding', pg.VECTOR(dim=1536), nullable=False),  # pgvector extension column
+        sa.Column('embedding', Vector(1536), nullable=False),  # pgvector extension column
         sa.Column('answer', sa.Text(), nullable=False),
         sa.Column('similarity_score', sa.Float(), nullable=True),  # Nullable, populated on cache hits
         sa.Column('source_type', sa.Enum('CACHE', 'OPENAI_API', name='chat_record_source_type'), nullable=False),
@@ -35,9 +40,6 @@ def upgrade():
 
     # Create composite index for frequently queried user history
     op.create_index('idx_chat_records_user_created', 'chat_records', ['user_id', sa.text('created_at DESC')])
-
-    # Add pgvector extension if not already present
-    op.execute("CREATE EXTENSION IF NOT EXISTS vector")
 
 
 def downgrade():
