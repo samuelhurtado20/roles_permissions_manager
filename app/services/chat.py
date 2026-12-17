@@ -21,8 +21,14 @@ logger = logging.getLogger("chat_service")
 class ChatService:
     """Service layer for chat functionality with semantic caching."""
 
-    def __init__(self, db: Session):
-        self.db = db
+    def __init__(self):
+        # Create a new database session when service is instantiated
+        self.db: Session = SessionLocal()
+
+    def __del__(self):
+        # Ensure the session is closed when service is destroyed
+        if hasattr(self, 'db'):
+            self.db.close()
         self._user_locks: dict[int, Lock] = {}
         self._locks_lock = Lock()  # Lock for the locks dictionary itself
 

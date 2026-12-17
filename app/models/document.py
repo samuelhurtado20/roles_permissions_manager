@@ -91,6 +91,7 @@ class UbvDocument(Base):
     processed_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=True)
 
     chunks = relationship(
         "UbvDocumentChunk",
@@ -98,6 +99,7 @@ class UbvDocument(Base):
         cascade="all, delete-orphan",
         order_by="UbvDocumentChunk.chunk_index.asc()",
     )
+    project = relationship("Project", back_populates="documents")
 
     __table_args__ = (
         Index("idx_ubv_documents_status_processed_at", "status", "processed_at"),

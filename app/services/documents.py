@@ -373,13 +373,17 @@ class DocumentIngestionService:
     """Business logic for UBV document ingestion and corpus management.
 
     Route handlers delegate here (Constitution I). The DB session is
-    injected like in ``ChatService``; the OpenAI client is built lazily
-    so unit tests can inject a fake.
+    managed internally like in UserService.
     """
 
-    def __init__(self, db: Session, openai_client=None):
-        self.db = db
-        self._openai_client = openai_client
+    def __init__(self):
+        # Create a new database session when service is instantiated
+        self.db: Session = SessionLocal()
+
+    def __del__(self):
+        # Ensure the session is closed when service is destroyed
+        if hasattr(self, 'db'):
+            self.db.close()
 
     @property
     def openai_client(self):
@@ -478,11 +482,11 @@ class DocumentIngestionService:
             document = UbvDocument(
                 filename=registered_name,
                 content_hash=content_hash,
-                doc_type=doc_type,
-                nivel_egreso=nivel,
+                doc_type=doc_type.value,
+                nivel_egreso=nivel.value,
                 vigente=vigente,
                 total_chunks=len(chunks),
-                status=DocumentStatus.PROCESSED,
+                status=DocumentStatus.PROCESSED.value,
                 error_message=None,
             )
             self.db.add(document)
@@ -550,11 +554,11 @@ class DocumentIngestionService:
                 UbvDocument(
                     filename=filename,
                     content_hash=content_hash or hashlib.sha256(filename.encode()).hexdigest(),
-                    doc_type=doc_type,
-                    nivel_egreso=nivel,
+                    doc_type=doc_type.value,
+                    nivel_egreso=nivel.value,
                     vigente=vigente,
                     total_chunks=0,
-                    status=DocumentStatus.FAILED,
+                    status=DocumentStatus.FAILED.value,
                     error_message=error_message,
                 )
             )

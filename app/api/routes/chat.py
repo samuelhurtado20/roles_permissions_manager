@@ -3,11 +3,7 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status, Query
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from sqlalchemy.orm import Session
 
-from app.db.session import get_db
-from app.core.config import settings
 from app.models.user import User
 from app.schemas.chat import ChatRequest, ChatResponse, ChatHistoryResponse
 from app.services.chat import ChatService
@@ -21,7 +17,6 @@ router = APIRouter(prefix="/chat", tags=["chat"])
 async def submit_question(
     request: ChatRequest,
     user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
 ):
     """Submit a new question for semantic caching.
 
@@ -51,7 +46,7 @@ async def submit_question(
         },
     )
 
-    service = ChatService(db)
+    service = ChatService()
 
     try:
         response = await service.process_chat(user_id, request)
@@ -69,7 +64,6 @@ async def submit_question(
 @router.get("/history", response_model=ChatHistoryResponse)
 async def get_chat_history(
     user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
     limit: int = Query(default=20, le=100),
     offset: int = Query(default=0, ge=0),
 ):
@@ -79,7 +73,8 @@ async def get_chat_history(
     """
     user_id = user.id
 
-    service = ChatService(db)
+    service = ChatService()
+
     return service.get_history(user_id, limit, offset)
 
 
@@ -89,7 +84,8 @@ def get_chat_record(
     user: User = Depends(require_role("admin", "student")),
 ):
     """Get a specific chat record. Admin and student only."""
-    service = ChatService(db)
+    service = ChatService()
+
     record = service.get_record(user.id, record_id)
     if not record:
         raise HTTPException(
@@ -105,7 +101,7 @@ async def invalidate_cache_record(
     user: User = Depends(require_admin),
 ):
     """Invalidate a cache record (admin-only)."""
-    service = ChatService(db)
+    service = ChatService()
 
     if not service.invalidate_record(user.id, record_id):
         raise HTTPException(

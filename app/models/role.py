@@ -23,8 +23,10 @@ class Role(Base):
     name = Column(String(255), unique=True, index=True, nullable=False)
     description = Column(String(500), nullable=True)
     is_active = Column(Boolean, default=True, nullable=False)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     users = relationship("User", back_populates="role")
     permissions = relationship("Permission", secondary="role_permissions", back_populates="roles")
+    project = relationship("Project", back_populates="roles")

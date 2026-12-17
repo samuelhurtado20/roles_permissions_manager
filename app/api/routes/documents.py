@@ -8,9 +8,7 @@ guards following the exact pattern of ``DELETE /chat/{record_id}``
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy.orm import Session
 
-from app.db.session import get_db
 from app.models.user import User
 from app.schemas.document import BatchProcessResponse, DocumentListResponse
 from app.services.documents import (
@@ -45,18 +43,11 @@ def require_admin_or_read(user: User) -> None:
 @router.post("/process", response_model=BatchProcessResponse)
 async def process_documents(
     user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
 ):
-    """Ingest every new document in the raw dir (ADMIN only).
-
-    Always returns the batch summary (200) when the raw dir is
-    readable; per-file failures are reported inside the summary.
-    409 when another batch is already running, 503 when the raw
-    directory is missing/unreadable.
-    """
+    """Ingest every new document in the raw dir (ADMIN only)."""
     require_admin(user)
 
-    service = DocumentIngestionService(db)
+    service = DocumentIngestionService()
     try:
         return await service.process_batch()
     except BatchInProgressError:
@@ -74,25 +65,23 @@ async def process_documents(
 @router.get("/", response_model=DocumentListResponse)
 def list_documents(
     user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
     limit: int = Query(default=20, le=100),
     offset: int = Query(default=0, ge=0),
 ):
     """List registered documents (ADMIN, student, READER), paginated."""
     require_admin_or_read(user)
-    return DocumentIngestionService(db).list_documents(limit=limit, offset=offset)
+    return DocumentIngestionService().list_documents(limit=limit, offset=offset)
 
 
 @router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_document(
     document_id: UUID,
     user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
 ):
     """Delete a document and all its chunks in cascade (ADMIN only)."""
     require_admin(user)
 
-    if not DocumentIngestionService(db).delete_document(document_id):
+    if not DocumentIngestionService().delete_document(document_id):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Document not found",

@@ -9,6 +9,7 @@ from app.models.document import (
 )
 from app.models.permission import Permission
 from app.models.role import Role
+from app.models.project import Project
 from app.models.user import User
 
 __all__ = [
@@ -19,6 +20,7 @@ __all__ = [
     "NivelEgreso",
     "UbvDocument",
     "UbvDocumentChunk",
+    "Project",
     "Permission",
     "Role",
     "User",
