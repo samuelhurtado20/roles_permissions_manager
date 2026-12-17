@@ -102,7 +102,8 @@ class TestDocumentsFullWorkflow:
         try:
             client = TestClient(app)
             token = create_access_token(
-                {"sub": 9, "role": "STANDARD", "name": "Std", "email": "std@test.local"}
+                {"sub": 9, "role": "student", "name": "Std", "email": "std@test.local",
+                 "permissions": "users:read,users:update,documents:read,chat:create,chat:read"}
             )
             response = client.post(
                 "/chat/",

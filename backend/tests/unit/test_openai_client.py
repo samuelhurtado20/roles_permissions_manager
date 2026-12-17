@@ -31,7 +31,7 @@ async def test_chat_completion_uses_configured_model_and_system_prompt(monkeypat
     fake_client.chat.completions.create = create
     monkeypatch.setattr(client_module, "AsyncOpenAI", lambda **kwargs: fake_client)
     original_prompt = (
-        Path(__file__).resolve().parents[2] / "docs" / "system_prompt"
+        Path(__file__).resolve().parents[3] / "docs" / "system_prompt"
     ).read_text(encoding="utf-8").strip()
     assert SYSTEM_PROMPT == original_prompt
 

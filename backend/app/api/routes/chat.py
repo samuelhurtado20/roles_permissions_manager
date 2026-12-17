@@ -8,7 +8,7 @@ from app.models.user import User
 from app.schemas.chat import ChatRequest, ChatResponse, ChatHistoryResponse
 from app.services.chat import ChatService
 from app.utils.auth import get_current_user
-from app.utils.rbac import require_role, require_admin
+from app.utils.rbac import require_permission
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -16,19 +16,12 @@ router = APIRouter(prefix="/chat", tags=["chat"])
 @router.post("/", response_model=ChatResponse, status_code=status.HTTP_201_CREATED)
 async def submit_question(
     request: ChatRequest,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_permission("chat:create")),
 ):
     """Submit a new question for semantic caching.
 
-    Available to admin and student roles. Reader role receives 403.
+    Available to admin and student roles (permission: chat:create). Reader role receives 403.
     """
-    # Only admin and student can create chat conversations
-    if user.role is None or user.role.name not in ("admin", "student"):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only administrators and students can create chat conversations",
-        )
-
     user_id = user.id
 
     # Rate limiting per user
@@ -63,13 +56,13 @@ async def submit_question(
 
 @router.get("/history", response_model=ChatHistoryResponse)
 async def get_chat_history(
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_permission("chat:read")),
     limit: int = Query(default=20, le=100),
     offset: int = Query(default=0, ge=0),
 ):
     """Get the authenticated user's chat history (paginated).
 
-    Available to all authenticated roles: Administrator, Student (student), Guest, Auditor.
+    Available to all authenticated roles with chat:read permission: Administrator, Student.
     """
     user_id = user.id
 
@@ -81,9 +74,9 @@ async def get_chat_history(
 @router.get("/history/{record_id}", response_model=ChatResponse)
 def get_chat_record(
     record_id: UUID,
-    user: User = Depends(require_role("admin", "student")),
+    user: User = Depends(require_permission("chat:read")),
 ):
-    """Get a specific chat record. Admin and student only."""
+    """Get a specific chat record. Requires chat:read permission (admin, student)."""
     service = ChatService()
 
     record = service.get_record(user.id, record_id)
@@ -98,7 +91,7 @@ def get_chat_record(
 @router.delete("/{record_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def invalidate_cache_record(
     record_id: UUID,
-    user: User = Depends(require_admin),
+    user: User = Depends(require_permission("chat:delete")),
 ):
     """Invalidate a cache record (admin-only)."""
     service = ChatService()

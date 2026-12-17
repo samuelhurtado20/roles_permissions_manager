@@ -10,8 +10,7 @@ services:
     depends_on:
       - db
     volumes:
-      - .:/app
-      - ./ubv_docs:/app/ubv_docs
+      - ./backend:/app/backend
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
   db:

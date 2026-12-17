@@ -82,14 +82,12 @@ ADMIN_PERMISSIONS = [  # 21 permissions
     "admin:all",
 ]
 
-student_PERMISSIONS = [  # 7 permissions
-    "users:create",
+student_PERMISSIONS = [  # chat + read operations
     "users:read",
     "users:update",
     "documents:read",
     "chat:create",
     "chat:read",
-    "permissions:read",
 ]
 
 READER_PERMISSIONS = [  # 5 permissions

@@ -81,12 +81,23 @@ def get_current_user(
             detail="Invalid authentication credentials",
         )
 
-    # In a real app, fetch user from DB
+    # Extract permissions from token payload (set by AuthService.authenticate)
+    # or from role.permissions relationship when fetching from DB
+    raw_permissions = payload.get("permissions")
+    if raw_permissions is not None:
+        if isinstance(raw_permissions, str):
+            user_permissions = [p.strip() for p in raw_permissions.split(",") if p.strip()]
+        else:
+            user_permissions = raw_permissions
+    else:
+        user_permissions = []
+
+    # In a real app, fetch user from DB with role and permissions
     # For now, create a test user with a role based on the token
     role_name = payload.get("role", "STANDARD")
     role = Role(id=1, name=role_name, description=f"Role: {role_name}")
 
-    return User(
+    user = User(
         id=user_id,
         name=payload.get("name", "Test User"),
         email=payload.get("email", "test@example.com"),
@@ -95,6 +106,10 @@ def get_current_user(
         project_id=payload.get("project_id"),
         role=role,
     )
+    # Attach permissions from token for permission-based dependency checks
+    user.permissions = user_permissions  # type: ignore[attr-defined]
+
+    return user
 
 
 def check_role(user: User, allowed_roles: list) -> bool:

@@ -35,6 +35,34 @@ REGLAMENTO = (
 
 
 def _token(role: str, sub: int = 1) -> str:
+    # Map roles to their permission sets per the authorization matrix
+    role_permissions: dict[str, list[str]] = {
+        "admin": [
+            "users:create", "users:read", "users:update", "users:delete",
+            "roles:create", "roles:read", "roles:update", "roles:delete",
+            "permissions:create", "permissions:read", "permissions:update", "permissions:delete",
+            "documents:create", "documents:read", "documents:update", "documents:delete",
+            "chat:create", "chat:read", "chat:update", "chat:delete",
+            "admin:all",
+        ],
+        "student": [
+            "users:read",
+            "users:update",
+            "documents:read",
+            "chat:create",
+            "chat:read",
+        ],
+        "reader": [
+            "users:read",
+            "roles:read",
+            "permissions:read",
+            "documents:read",
+            "chat:read",
+        ],
+        "guest": [],
+        "standard": [],  # fallback; tests should use admin/student/reader
+    }
+    perms = role_permissions.get(role.lower(), [])
     return create_access_token(
         {
             "sub": sub,
@@ -42,6 +70,7 @@ def _token(role: str, sub: int = 1) -> str:
             "name": "Test",
             "email": f"{role.lower()}@test.local",
             "project_id": 1,
+            "permissions": ",".join(perms) if perms else None,
         }
     )
 
@@ -167,7 +196,7 @@ class TestProcessEndpoint:
 
 
 class TestAuthorizationMatrix:
-    @pytest.mark.parametrize("role", ["STANDARD", "GUEST", "AUDITOR"])
+    @pytest.mark.parametrize("role", ["student", "reader", "guest"])
     def test_non_admin_cannot_process(self, docs_env, test_db_session, role):
         client, raw, _, _ = docs_env
         (raw / "reglamento.txt").write_text(REGLAMENTO, encoding="utf-8")
@@ -198,7 +227,7 @@ class TestListAndDelete:
         client, raw, _, _ = docs_env
         _seed_document(client, raw)
 
-        response = client.get("/documents/?limit=1&offset=0", headers=_auth("AUDITOR"))
+        response = client.get("/documents/?limit=1&offset=0", headers=_auth("reader"))
         assert response.status_code == 200
         body = response.json()
         assert body["total"] == 1 and body["page"] == 1 and body["pages"] == 1
@@ -211,9 +240,9 @@ class TestListAndDelete:
         assert record["status"] == "processed"
         assert record["processed_at"]
 
-        assert client.get("/documents/", headers=_auth("STANDARD")).status_code == 403
-        assert client.get("/documents/", headers=_auth("GUEST")).status_code == 403
-        assert client.get("/documents/", headers=_auth("ADMIN")).status_code == 200
+        assert client.get("/documents/", headers=_auth("student")).status_code == 200
+        assert client.get("/documents/", headers=_auth("guest")).status_code == 403
+        assert client.get("/documents/", headers=_auth("admin")).status_code == 200
 
     def test_delete_cascades_and_guards(self, docs_env, test_db_session):
         client, raw, _, _ = docs_env
@@ -226,10 +255,10 @@ class TestListAndDelete:
         assert chunks_before >= 2
 
         assert client.delete(
-            f"/documents/{doc_id}", headers=_auth("STANDARD")
+            f"/documents/{doc_id}", headers=_auth("student")
         ).status_code == 403
         assert client.delete(
-            f"/documents/{doc_id}", headers=_auth("AUDITOR")
+            f"/documents/{doc_id}", headers=_auth("reader")
         ).status_code == 403
         assert test_db_session.query(UbvDocument).count() == 1
 

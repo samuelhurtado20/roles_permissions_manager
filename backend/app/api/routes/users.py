@@ -8,14 +8,17 @@ from app.models.user import User
 from app.schemas.user import UserCreate, UserOut
 from app.services.user_service import UserService
 from app.utils.auth import get_current_user, check_role
-from app.utils.rbac import require_admin, require_role
+from app.utils.rbac import require_permission
 
 router = APIRouter(prefix="/users", tags=["users"])
 
 
 @router.post("/", response_model=UserOut, status_code=status.HTTP_201_CREATED)
-def create_user(user: UserCreate, current_user: User = Depends(require_admin)):
-    """Create a new user. Admin only."""
+def create_user(
+    user: UserCreate,
+    current_user: User = Depends(require_permission("users:create")),
+):
+    """Create a new user. Requires users:create permission (admin only)."""
     service = UserService()
     return service.create(user)
 
@@ -24,9 +27,9 @@ def create_user(user: UserCreate, current_user: User = Depends(require_admin)):
 def list_users(
     skip: int = 0,
     limit: int = 100,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_permission("users:read")),
 ):
-    """List users. All authenticated roles can access."""
+    """List users. Requires users:read permission (all authenticated roles)."""
     service = UserService()
     return service.list(skip=skip, limit=limit)
 
@@ -34,9 +37,9 @@ def list_users(
 @router.get("/{user_id}", response_model=UserOut)
 def get_user(
     user_id: int,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_permission("users:read")),
 ):
-    """Get a user by ID. Admin can view any; student/reader can view their own."""
+    """Get a user by ID. Admin can view any user; student/reader can view their own."""
     service = UserService()
     target = service.get(user_id=user_id)
     if not target:
@@ -59,9 +62,9 @@ def get_user(
 def update_user(
     user_id: int,
     user: UserCreate,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_permission("users:update")),
 ):
-    """Update a user. Admin can update any; student can update their own."""
+    """Update a user. Admin can update any user; student/reader can update their own."""
     service = UserService()
     target = service.get(user_id=user_id)
     if not target:
@@ -85,9 +88,9 @@ def update_user(
 @router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_user(
     user_id: int,
-    current_user: User = Depends(require_admin),
+    current_user: User = Depends(require_permission("users:delete")),
 ):
-    """Delete a user. Admin only."""
+    """Delete a user. Requires users:delete permission (admin only)."""
     service = UserService()
     deleted = service.delete(user_id=user_id)
     if not deleted:

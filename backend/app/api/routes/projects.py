@@ -4,28 +4,37 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.schemas.project import ProjectCreate, ProjectOut
 from app.services.project_service import ProjectService
-from app.utils.rbac import require_admin
+from app.utils.auth import get_current_user
+from app.utils.rbac import require_permission, require_role
 
 router = APIRouter(prefix="/projects", tags=["projects"])
 
 
 @router.get("/", response_model=List[ProjectOut])
-def list_projects():
-    """List all projects."""
+def list_projects(
+    current_user=Depends(require_role("admin", "student", "reader")),
+):
+    """List all projects. Requires authenticated user (admin, student, reader)."""
     service = ProjectService()
     return service.list()
 
 
 @router.post("/", response_model=ProjectOut, status_code=status.HTTP_201_CREATED)
-def create_project(project: ProjectCreate, current_user=Depends(require_admin)):
-    """Create a new project. Admin only."""
+def create_project(
+    project: ProjectCreate,
+    current_user=Depends(require_permission("admin:all")),
+):
+    """Create a new project. Requires admin:all permission (admin only)."""
     service = ProjectService()
     return service.create(project)
 
 
 @router.get("/{project_id}", response_model=ProjectOut)
-def get_project(project_id: int):
-    """Get a project by ID."""
+def get_project(
+    project_id: int,
+    current_user=Depends(require_role("admin", "student", "reader")),
+):
+    """Get a project by ID. Requires authenticated user (admin, student, reader)."""
     service = ProjectService()
     project = service.get(project_id)
     if not project:
@@ -37,8 +46,12 @@ def get_project(project_id: int):
 
 
 @router.put("/{project_id}", response_model=ProjectOut)
-def update_project(project_id: int, project: ProjectCreate, current_user=Depends(require_admin)):
-    """Update a project. Admin only."""
+def update_project(
+    project_id: int,
+    project: ProjectCreate,
+    current_user=Depends(require_permission("admin:all")),
+):
+    """Update a project. Requires admin:all permission (admin only)."""
     service = ProjectService()
     db_project = service.get(project_id)
     if not db_project:
@@ -59,8 +72,11 @@ def update_project(project_id: int, project: ProjectCreate, current_user=Depends
 
 
 @router.delete("/{project_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_project(project_id: int, current_user=Depends(require_admin)):
-    """Delete a project. Admin only. Cannot delete project_ubv."""
+def delete_project(
+    project_id: int,
+    current_user=Depends(require_permission("admin:all")),
+):
+    """Delete a project. Requires admin:all permission (admin only). Cannot delete project_ubv."""
     service = ProjectService()
     db_project = service.get(project_id)
     if not db_project:
