@@ -12,6 +12,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.db.session import SessionLocal
 from app.models.chat import ChatRecord, SourceType
 from app.schemas.chat import ChatRequest, ChatResponse, ChatHistoryResponse, SourceType as SchemaSourceType
 
@@ -21,16 +22,15 @@ logger = logging.getLogger("chat_service")
 class ChatService:
     """Service layer for chat functionality with semantic caching."""
 
-    def __init__(self):
-        # Create a new database session when service is instantiated
-        self.db: Session = SessionLocal()
+    def __init__(self, db: Session | None = None):
+        self._owns_db = db is None
+        self.db: Session = db if db is not None else SessionLocal()
+        self._user_locks: dict[int, Lock] = {}
+        self._locks_lock = Lock()
 
     def __del__(self):
-        # Ensure the session is closed when service is destroyed
-        if hasattr(self, 'db'):
+        if self._owns_db and hasattr(self, "db"):
             self.db.close()
-        self._user_locks: dict[int, Lock] = {}
-        self._locks_lock = Lock()  # Lock for the locks dictionary itself
 
     def _get_user_lock(self, user_id: int) -> Lock:
         """Get or create a lock for a specific user (for concurrency handling)."""

@@ -4,6 +4,11 @@ These tests verify the API contracts defined in the specification.
 Run with: pytest tests/contract/test_chat_api.py -v
 """
 
+from collections import defaultdict
+from datetime import datetime, timezone
+from unittest.mock import Mock
+from uuid import uuid4
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -28,8 +33,44 @@ class TestChatAPIContract:
                 }
 
     def test_post_chat_returns_201_on_cache_miss(self, client):
-        """Test: Novel question returns 201 with openai_api source."""
-        pass
+        """A valid request initializes the service and stores a cache miss."""
+        from app.services import chat as chat_module
+        from app.services import openai_client as openai_module
+        from app.utils.auth import create_access_token
+        from app.utils.rate_limit import rate_limiter
+
+        db = Mock()
+        db.query.return_value.filter.return_value.order_by.return_value.first.return_value = None
+
+        def refresh_record(record):
+            record.id = uuid4()
+            record.created_at = datetime.now(timezone.utc)
+
+        db.refresh.side_effect = refresh_record
+
+        class FakeOpenAIClient:
+            async def generate_embedding(self, question):
+                return [0.1] * 1536
+
+            async def generate_chat_completion(self, question):
+                return "Respuesta de prueba"
+
+        token = create_access_token({"sub": 1, "role": "admin"})
+        with pytest.MonkeyPatch.context() as monkeypatch:
+            monkeypatch.setattr(chat_module, "SessionLocal", lambda: db)
+            monkeypatch.setattr(openai_module, "OpenAIClient", FakeOpenAIClient)
+            monkeypatch.setattr(rate_limiter, "_requests", defaultdict(list))
+            response = client.post(
+                "/chat/",
+                json={"question": "Pregunta de prueba"},
+                headers={"Authorization": f"Bearer {token}"},
+            )
+
+        assert response.status_code == 201
+        assert response.json()["answer"] == "Respuesta de prueba"
+        assert response.json()["source_type"] == "openai_api"
+        db.add.assert_called_once()
+        db.commit.assert_called_once()
 
     def test_post_chat_returns_cache_source_on_hit(self, client):
         """Test: Semantically similar question returns cache source."""
