@@ -8,7 +8,7 @@ export const Header = () => {
   return (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 16, borderBottom: "1px solid #e2e8f0" }}>
       <div>
-        <h3 style={{ margin: 0, fontSize: 18 }}>UBV RAG</h3>
+        <h3 style={{ margin: 0, fontSize: 18 }}>UBV Chatbot</h3>
         <p style={{ margin: 0, fontSize: 12, color: "#64748b" }}>{user?.email}</p>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>

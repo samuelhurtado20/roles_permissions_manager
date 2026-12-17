@@ -123,7 +123,7 @@ export const Sidebar = ({
         aria-label="Ir al panel de control"
       >
         <span className="app-brand-mark">U</span>
-        <span className="app-brand-name">UBV <strong>RAG</strong></span>
+        <span className="app-brand-name">UBV <strong>Chatbot</strong></span>
       </button>
       <Menu
         className="app-sidebar-menu"

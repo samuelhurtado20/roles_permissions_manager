@@ -45,7 +45,7 @@ export const LoginPage = () => {
       <Card className="login-card" variant="borderless">
         <div className="login-brand">
           <span className="login-brand-mark">U</span>
-          <span>UBV <strong>RAG</strong></span>
+          <span>UBV <strong>Chatbot</strong></span>
         </div>
         <Typography.Title className="login-title" level={2}>
           Bienvenido

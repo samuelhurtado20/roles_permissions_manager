@@ -32,7 +32,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const activePath = selectedPathFor(location.pathname);
-  const title = pageTitles[activePath] ?? "UBV RAG";
+  const title = pageTitles[activePath] ?? "UBV Chatbot";
   const initials = (user?.name || user?.email || "U")
     .split(/\s+/)
     .slice(0, 2)
