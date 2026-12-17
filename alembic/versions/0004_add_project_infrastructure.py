@@ -33,10 +33,22 @@ def upgrade():
     # Add project_id to permissions table
     op.add_column('permissions', sa.Column('project_id', sa.Integer(), sa.ForeignKey('projects.id'), nullable=True, index=True))
 
+    # Add project_id to ubv_documents table
+    op.add_column('ubv_documents', sa.Column('project_id', sa.Integer(), sa.ForeignKey('projects.id'), nullable=True, index=True))
+
+    # Add project_id to chat_records table
+    op.add_column('chat_records', sa.Column('project_id', sa.Integer(), sa.ForeignKey('projects.id'), nullable=True, index=True))
+
     # Note: users table already has project_id from initial migration (0001)
 
 
 def downgrade():
+    # Drop project_id from chat_records table
+    op.drop_column('chat_records', 'project_id')
+
+    # Drop project_id from ubv_documents table
+    op.drop_column('ubv_documents', 'project_id')
+
     # Drop project_id from permissions table
     op.drop_column('permissions', 'project_id')
 
