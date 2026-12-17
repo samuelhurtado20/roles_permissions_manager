@@ -37,6 +37,20 @@ class FakeEmbeddingsClient:
         return [[0.1] * settings.EMBEDDING_DIMENSIONS for _ in texts]
 
 
+@pytest.mark.parametrize(
+    "column_name,enum_class",
+    [
+        ("doc_type", DocType),
+        ("nivel_egreso", NivelEgreso),
+        ("status", DocumentStatus),
+    ],
+)
+def test_document_enum_labels_match_migration(column_name, enum_class):
+    column_enum = getattr(UbvDocument.__table__.c, column_name).type
+
+    assert column_enum.enums == [member.value for member in enum_class]
+
+
 @pytest.fixture
 def docs_dirs(tmp_path, monkeypatch):
     raw = tmp_path / "raw"

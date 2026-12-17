@@ -62,6 +62,10 @@ class DocumentStatus(str, Enum):
     FAILED = "failed"
 
 
+def _enum_values(enum_class: type[Enum]) -> list[str]:
+    return [member.value for member in enum_class]
+
+
 # JSONB on PostgreSQL, plain JSON elsewhere (SQLite-based unit tests).
 JSONVariant = JSON().with_variant(JSONB, "postgresql")
 
@@ -78,15 +82,31 @@ class UbvDocument(Base):
     # SHA-256 hex digest of the full file content. Unique among
     # processed rows (partial unique index created by migration 0003).
     content_hash = Column(String(64), nullable=False, index=True)
-    doc_type = Column(SAEnum(DocType, name="ubv_document_doc_type"), nullable=False, default=DocType.TRAMITE)
+    doc_type = Column(
+        SAEnum(DocType, name="ubv_document_doc_type", values_callable=_enum_values),
+        nullable=False,
+        default=DocType.TRAMITE,
+    )
     nivel_egreso = Column(
-        SAEnum(NivelEgreso, name="ubv_document_nivel_egreso"),
+        SAEnum(
+            NivelEgreso,
+            name="ubv_document_nivel_egreso",
+            values_callable=_enum_values,
+        ),
         nullable=False,
         default=NivelEgreso.GENERAL,
     )
     vigente = Column(Boolean, nullable=False, default=True)
     total_chunks = Column(Integer, nullable=False, default=0)
-    status = Column(SAEnum(DocumentStatus, name="ubv_document_status"), nullable=False, default=DocumentStatus.PROCESSED)
+    status = Column(
+        SAEnum(
+            DocumentStatus,
+            name="ubv_document_status",
+            values_callable=_enum_values,
+        ),
+        nullable=False,
+        default=DocumentStatus.PROCESSED,
+    )
     error_message = Column(Text, nullable=True)
     processed_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
