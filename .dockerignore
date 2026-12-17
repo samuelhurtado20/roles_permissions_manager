@@ -12,7 +12,8 @@ htmlcov
 .idea
 .vscode
 specs
-tests
+backend/tests
+backend/main.py
 .claude
 settings.local.json
-ubv_docs/processed/*
+backend/ubv_docs/processed/*

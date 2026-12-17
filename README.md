@@ -30,59 +30,37 @@ The semantic cache feature is automatically included after running the Phase 1-1
 ## Project Structure
 
 ```
-openrouter/
-├── app/                 # Main application code
-│   ├── api/            # API routes and dependencies
-│   │   ├── deps.py     # Dependency providers
-│   │   └── routes/     # API endpoint routers
-│   │       ├── __init__.py
-│   │       ├── users.py # User management endpoints
-│   │       ├── openai.py # OpenAI integration endpoints
-│   │       └── chat.py  # Semantic cache chat endpoints
-│   ├── core/           # Core configuration and utilities
-│   │   ├── __init__.py
-│   │   └── config.py   # Application settings
-│   ├── db/             # Database configuration and models
-│   │   ├── __init__.py
-│   │   └── session.py  # Database session management
-│   ├── models/         # SQLAlchemy models
-│   │   ├── __init__.py
-│   │   └── user.py     # User model
-│   ├── schemas/        # Pydantic schemas for validation
-│   │   ├── __init__.py
-│   │   ├── user.py     # User schemas
-│   │   └── chat.py     # Chat request/response schemas
-│   ├── services/       # Business logic services
-│   │   ├── __init__.py
-│   │   ├── openai_service.py # OpenAI API wrapper
-│   │   └── chat.py     # Chat service with semantic caching
-│   ├── main.py         # FastAPI application entry point
-│   └── __init__.py
-├── alembic/            # Database migration files
-│   ├── versions/       # Migration versions (generated)
-│   │   ├── 0001_initial_schema.py
-│   │   └── 0002_semantic_cache_chat_schema.py
-│   ├── env.py          # Alembic environment
-│   └── script.py.mako  # Migration template
-├── alembic.ini         # Alembic configuration
-├── docker-compose.yml  # Docker Compose for local development
-├── Dockerfile          # Container image definition
-├── .env                # Environment variables (local)
-├── .env.example        # Example environment variables
-├── requirements.txt    # Python dependencies
-├── .gitignore          # Git ignore rules
-├── README.md           # This file
-└── specs/              # Feature specifications and task tracking
-    └── 001-semantic-cache-chat/
-        ├── plan.md
-        ├── spec.md
-        ├── data-model.md
-        ├── contracts/
-        │   └── chat-api.md
-        ├── quickstart.md
-        ├── research.md
-        └── tasks.md
+rag_ubv/
+├── backend/              # FastAPI, migrations, tests, and UBV documents
+│   ├── app/
+│   ├── alembic/
+│   ├── tests/
+│   ├── ubv_docs/
+│   ├── alembic.ini
+│   └── requirements.txt
+├── Dockerfile
+├── frontend/             # Frontend workspace (not scaffolded yet)
+├── docs/                 # Project documentation
+├── specs/                # Feature specifications and task tracking
+├── .env                  # Local environment variables
+├── .env.example          # Example environment variables
+├── docker-compose.yml
+└── README.md
 ```
+
+The frontend folder is ready for a UI framework to be selected and added.
+
+## Run locally
+
+Install the backend dependencies, then start the API from the `backend` folder:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --reload --env-file ..\.env
+```
+
+Run these commands after changing the current directory to `backend`. The API command reads environment variables from the root `.env` file. To start the API and
+PostgreSQL with Docker from the repository root, run `docker compose up --build`.
 
 ## Features
 
@@ -91,7 +69,7 @@ openrouter/
 - **OpenAI API** integration for text generation and embeddings
 - **User authentication** system with password hashing and JWT tokens
 - **Semantic cache** with vector similarity search for instant cached responses
-- **UBV document ingestion (RAG)**: batch pipeline over `ubv_docs/raw/` → `ubv_docs/processed/` with SHA-256 dedup, PyMuPDF extraction, article-aware chunking (`tiktoken`), batched embeddings and pgvector storage (HNSW cosine + Spanish GIN full-text indexes); requires `pgvector/pgvector:pg15` for the `db` service in `docker-compose.yml`
+- **UBV document ingestion (RAG)**: batch pipeline over `backend/ubv_docs/raw/` → `backend/ubv_docs/processed/` with SHA-256 dedup, PyMuPDF extraction, article-aware chunking (`tiktoken`), batched embeddings and pgvector storage (HNSW cosine + Spanish GIN full-text indexes); requires `pgvector/pgvector:pg15` for the `db` service in `docker-compose.yml`
 - **Role-based access control** (ADMIN, STANDARD, GUEST, AUDITOR)
 - **Rate limiting** (configurable per-user sliding window)
 - **Circuit breaker** pattern for OpenAI API resilience
@@ -156,26 +134,35 @@ openrouter/
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | Token expiration time | 30 |
 | `RATE_LIMIT_REQUESTS` | Max requests per user window | 10 |
 | `RATE_LIMIT_WINDOW` | Rate limit window in seconds | 300 |
-| `UBV_DOCS_RAW_DIR` | UBV documents ingestion input dir | `ubv_docs/raw` |
-| `UBV_DOCS_PROCESSED_DIR` | UBV documents destination dir after ingestion | `ubv_docs/processed` |
+| `UBV_DOCS_RAW_DIR` | UBV documents ingestion input dir (relative to `backend/`) | `ubv_docs/raw` |
+| `UBV_DOCS_PROCESSED_DIR` | UBV documents destination dir after ingestion (relative to `backend/`) | `ubv_docs/processed` |
 | `CHUNK_SIZE_TOKENS` | Target chunk size for document ingestion | 800 |
 | `CHUNK_OVERLAP_TOKENS` | Overlap between consecutive chunks | 100 |
 | `EMBEDDING_BATCH_SIZE` | Texts per embedding batch request | 100 |
+
+On cache misses, chat combines pgvector similarity with Spanish full-text
+search, reranks candidates with `OPENAI_MODEL`, and sends relevant fragments
+from the user's project to OpenAI as context. Cache hits return stored answers
+without retrieval; existing cached answers may predate document ingestion.
+Users without a project receive no document context.
 
 ## Database Migrations
 
 To create a new migration after modifying models:
 ```bash
+cd backend
 alembic revision --autogenerate -m "description"
 ```
 
 To apply migrations:
 ```bash
+cd backend
 alembic upgrade head
 ```
 
 To rollback the last migration:
 ```bash
+cd backend
 alembic downgrade -1
 ```
 
@@ -188,6 +175,7 @@ The semantic cache migration (0002) creates the `chat_records` table with:
 
 Run tests with pytest:
 ```bash
+cd backend
 pytest
 ```
 

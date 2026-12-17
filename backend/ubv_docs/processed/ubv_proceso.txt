@@ -1,0 +1,287 @@
+Durante la fase de seguimiento de la Unidad Básica Integradora Proyecto (UBIP) en la Universidad Bolivariana de Venezuela (UBV), los trámites administrativos que se generan buscan validar la ejecución comunitaria, controlar el avance académico y formalizar los avales ante la coordinación del Programa de Formación de Grado (PFG) y la Secretaría (SIPE).
+Aunque los formatos exactos pueden variar ligeramente según cada PFG (por ejemplo, Informática para la Gestión Social, Estudios Jurídicos o Gestión Ambiental), los procedimientos administrativos estándar en esta etapa son los siguientes:
+
+1. Control Académico y Tutoría
+
+• Entrega de informes parciales de avance. Al cierre de cada tramo o trayecto, el equipo investigador debe consignar ante el tutor académico o profesor de Proyecto un informe que evidencie el cumplimiento del plan de acción.
+• Registro de asesorías y bitácoras. Llenado y firma de planillas de control de asistencia y acompañamiento tutorial, que respaldan las horas de vinculación y las correcciones metodológicas realizadas.
+• Notificación de modificaciones. Trámite formal mediante oficio ante la Coordinación de Proyecto del PFG en caso de requerir cambios en el título del proyecto, ajustes en los objetivos, reestructuración de los integrantes del equipo o cambio de tutor.
+
+2. Vinculación y Aval Comunitario
+
+• Actas de asambleas y reuniones. Levantamiento de minutas firmadas y selladas por los voceros del Consejo Comunal, comuna o institución pública/comunitaria donde se ejecuta el proyecto, dejando constancia de la validación social de los avances.
+• Sistematización de evidencias y asistencia. Recopilación de listas de asistencia a talleres, diagnósticos participativos o pruebas de campo, acompañadas del aval de la contraparte comunitaria (tutor comunitario o institucional).
+
+3. Evaluación y Gestión ante SIPE (Ingreso, Prosecución y Egreso)
+
+• Acta de evaluación del tramo. Emisión y carga de calificaciones parciales por parte del docente de Proyecto tras la socialización o defensa de avances del trayecto correspondiente.
+• Inscripción y prosecución de trayecto. Actualización de la carga académica en el sistema de control de estudios (SIPE) para dar continuidad formal al siguiente tramo de Proyecto.
+• Solicitud de designación de jurado (tramos finales). En la recta final del seguimiento (Proyecto II para TSU o Proyecto IV para Licenciatura/Ingeniería), trámite administrativo para la asignación de jurado evaluador y consignación de la versión preliminar del Trabajo Especial de Grado (TEG) con el visto bueno del tutor
+
+
+
+Durante la fase de seguimiento de la Unidad Básica Integradora Proyecto (UBIP) en la Universidad Bolivariana de Venezuela (UBV), los trámites administrativos que se generan buscan validar la ejecución comunitaria, controlar el avance académico y formalizar los avales ante la coordinación del Programa de Formación de Grado (PFG) y la Secretaría (SIPE).
+Aunque los formatos exactos pueden variar ligeramente según cada PFG (por ejemplo, Informática para la Gestión Social, Estudios Jurídicos o Gestión Ambiental), los procedimientos administrativos estándar en esta etapa son los siguientes:
+
+1. Control Académico y Tutoría
+
+• Entrega de informes parciales de avance. Al cierre de cada tramo o trayecto, el equipo investigador debe consignar ante el tutor académico o profesor de Proyecto un informe que evidencie el cumplimiento del plan de acción.
+• Registro de asesorías y bitácoras. Llenado y firma de planillas de control de asistencia y acompañamiento tutorial, que respaldan las horas de vinculación y las correcciones metodológicas realizadas.
+• Notificación de modificaciones. Trámite formal mediante oficio ante la Coordinación de Proyecto del PFG en caso de requerir cambios en el título del proyecto, ajustes en los objetivos, reestructuración de los integrantes del equipo o cambio de tutor.
+
+2. Vinculación y Aval Comunitario
+
+• Actas de asambleas y reuniones. Levantamiento de minutas firmadas y selladas por los voceros del Consejo Comunal, comuna o institución pública/comunitaria donde se ejecuta el proyecto, dejando constancia de la validación social de los avances.
+• Sistematización de evidencias y asistencia. Recopilación de listas de asistencia a talleres, diagnósticos participativos o pruebas de campo, acompañadas del aval de la contraparte comunitaria (tutor comunitario o institucional).
+
+3. Evaluación y Gestión ante SIPE (Ingreso, Prosecución y Egreso)
+
+• Acta de evaluación del tramo. Emisión y carga de calificaciones parciales por parte del docente de Proyecto tras la socialización o defensa de avances del trayecto correspondiente.
+• Inscripción y prosecución de trayecto. Actualización de la carga académica en el sistema de control de estudios (SIPE) para dar continuidad formal al siguiente tramo de Proyecto.
+• Solicitud de designación de jurado (tramos finales). En la recta final del seguimiento (Proyecto II para TSU o Proyecto IV para Licenciatura/Ingeniería), trámite administrativo para la asignación de jurado evaluador y consignación de la versión preliminar del Trabajo Especial de Grado (TEG) con el visto bueno del tutor
+
+
+
+En el PFG en Informática para la Gestión Social (PFGIGS) de la UBV, los trámites administrativos de Proyecto se estructuran según las cuatro fases metodológicas y académicas (vinculadas tanto a la Investigación Acción Participativa como al ciclo de vida del desarrollo de software) y los procesos ante la Coordinación de Proyecto y SIPE.
+A continuación, se desglosan los trámites por cada fase:
+
+Fase 1: Diagnóstico y Vinculación Inicial (Proyecto I)
+
+En esta etapa se formaliza el equipo investigador, el abordaje comunitario y la viabilidad del problema socio-tecnológico.
+• Inscripción de la Unidad Básica Integradora Proyecto. Registro formal de los estudiantes en el tramo I a través de SIPE.
+• Carta de postulación y presentación comunitaria. Oficio emitido por la Coordinación del PFGIGS dirigido al Consejo Comunal, Comuna o institución pública para solicitar el ingreso del colectivo estudiantil.
+• Carta de aceptación comunitaria. Documento firmado y sellado por los voceros de la organización donde aceptan al equipo y designan al tutor comunitario/institucional.
+• Registro de ficha de proyecto. Consignación ante la Coordinación de Proyecto del PFGIGS con los datos del equipo, título tentativo, línea de investigación y diagnóstico participativo inicial.
+
+Fase 2: Planificación y Diseño (Proyecto II – Salida intermedia a TSU)
+
+Se define la arquitectura de la solución tecnológica (software, redes o soporte) y se cumplen los requisitos para quienes optan al título intermedio de Técnico Superior Universitario.
+• Planilla de control de asesorías. Registro continuo firmado por el tutor académico que valida el avance del diseño y la metodología.
+• Acta de validación de requerimientos. Minuta aprobada por la comunidad donde se certifican las necesidades funcionales y técnicas levantadas.
+• Solicitud de cambios (si aplica). Oficio avalado por el tutor para modificar título, alcance técnico, integrantes o comunidad.
+• Trámites de egreso TSU (cierre de Proyecto II):
+	• Consignación de versión preliminar del informe técnico con carta de aprobación del tutor.
+	• Solicitud formal de designación de jurado evaluador ante la Coordinación del PFG.
+	• Emisión de aval de implantación/prototipo y acta de socialización pública.
+	• Tramitación de solvencias (biblioteca, laboratorio, SIPE) y solicitud de grado de TSU ante SIPE.
+
+Fase 3: Ejecución, Desarrollo e Implantación (Proyecto III)
+
+Para quienes continúan hacia la Ingeniería, esta fase se centra en la construcción completa del sistema, pruebas en entorno real y transferencia tecnológica.
+• Inscripción de prosecución (Trayecto III). Formalización en SIPE del pase de TSU a Ingeniería.
+• Actualización de ficha de proyecto. Ratificación de la continuidad del proyecto anterior o inscripción de un nuevo proyecto socio-tecnológico de mayor complejidad.
+• Actas de pruebas y control de calidad comunitaria. Registros de validación con los usuarios finales durante la puesta en marcha del sistema.
+• Registro de talleres de apropiación tecnológica. Listas de asistencia y actas que certifican la capacitación técnica brindada a la comunidad o institución.
+
+Fase 4: Evaluación, Sistematización y Egreso (Proyecto IV – Salida a Ingeniería)
+
+Corresponde al cierre definitivo del ciclo académico, la entrega del producto final y los trámites administrativos de graduación como Ingeniero/a en Informática para la Gestión Social.
+• Aval definitivo de implantación y transferencia. Carta firmada y sellada por la comunidad/institución que certifica la operatividad de la solución, la entrega de manuales (usuario y técnico) y el código fuente bajo estándares de software libre.
+• Visto bueno del tutor académico. Carta formal que autoriza la entrega del tomo final del Trabajo Especial de Grado (TEG).
+• Solicitud de jurado y fecha de defensa. Trámite ante la Coordinación de Proyecto del PFGIGS consignando los ejemplares digitales/impresos requeridos.
+• Acta de evaluación y socialización pública. Documento firmado por el jurado examinador con la calificación definitiva tras la defensa.
+• Trámites finales ante SIPE:
+	• Carga de nota definitiva de Proyecto IV.
+	• Consignación del tomo corregido en formato digital (repositorio institucional/biblioteca) y emisión de solvencia de biblioteca.
+	• Auditoría académica, entrega de expediente de grado y solicitud formal de título de Ingeniería ante SIPE.
+
+Resumen de Trámites Transversales (Aplican en todas las fases)
+
+
+Trámite	Instancia Responsable	Propósito
+Control de Asesorías	Tutor Académico / Coord. Proyecto	Certificar el acompañamiento metodológico y técnico semanal.
+Actas de Asamblea	Voceros Comunitarios	Respaldar la participación protagónica y toma de decisiones conjunta.
+Carga de Notas por Tramo	Docente de Proyecto / SIPE	Registrar el avance académico al cierre de cada semestre/trayecto.
+Modificación de Proyecto	Coord. Proyecto PFGIGS	Formalizar cambios de tutor, integrantes, título o comunidad.
+
+
+
+
+
+Qué regulan estas normas generales
+
+• Vinculación con el cierre de etapa: Regulan la presentación y evaluación del TEG (para TSU o licenciatura) derivado de los proyectos comunitarios, incluyendo el cierre asociado a Proyecto IV.
+• Conformación y acompañamiento: Suelen contemplar equipos de trabajo (por ejemplo, grupos de 3 a 5 estudiantes en normativas de referencia), tutor académico y asesor comunitario.
+• Evaluación y defensa: Combinan seguimiento continuo/cualitativo con instancias de cierre o exposición oral pública según la sede y el PFG.
+• Enfoque del PFG: Cada carrera baja a tierra los objetivos y entregas (por ejemplo, en Estudios Jurídicos se orienta a justicia comunitaria y atención socio-jurídica).
+
+Documentos de referencia disponibles
+
+• Revisa la guía de normas para presentación de proyectos de la UBV en Academia para consultar estructura, formatos y criterios generales de defensa.
+• Si buscas ejemplos por carrera, hay materiales como el documento de Proyecto IV en Scribd (con enfoque comunitario/jurídico), el programa de Proyecto IV: Justicia Comunitaria en Studocu y el archivo de Proyecto IV EPyG en PDFCOFFEE.
+Ten en cuenta que los requisitos exactos de entrega, jurados y cronogramas pueden variar entre sedes, aldeas y cohortes, por lo que conviene contrastarlos con tu coordinación de PFG o comisión de proyecto.
+
+
+¿Cuáles son las principales dificultades que existen en el seguimiento de los proyectos en la UBV?
+Las dificultades en el seguimiento de los proyectos en la Universidad Bolivariana de Venezuela (UBV) se centran en tres áreas clave señaladas en el planteamiento de tu tutora:
+
+Desconocimiento de los productos por fase metodológica: Existe falta de claridad sobre qué entregables o artefactos deben generarse y presentarse en cada etapa del desarrollo de software —análisis, desarrollo, codificación, implementación y pruebas—, lo que dificulta verificar el avance real de los equipos.
+
+Desconocimiento de los trámites administrativos de seguimiento: No siempre se conocen con precisión los requisitos, formatos, instancias o pasos administrativos exigidos durante la fase de seguimiento de los proyectos en la UBV, generando retrasos o entregas incompletas.
+
+Dificultad para contrastar avance técnico y avance del proyecto: Al no tener bien definidos los productos esperados ni los procedimientos administrativos asociados, el seguimiento tiende a volverse ambiguo y menos trazable a lo largo del ciclo del proyecto.
+
+
+¿Cuáles son los productos generados según la metodología de desarrollo de software en cada una de las fases del proyecto (análisis, desarrollo, codificación, implementación y pruebas)?
+Los productos generados según la metodología de desarrollo de software en los proyectos del PFGIGS de la Universidad Bolivariana de Venezuela (UBV) —cuya estructura exacta de entregables y formatos puede variar según el programa o lineamiento interno de la sede o coordinación— suelen organizarse por fase de la siguiente manera (en la búsqueda en el dominio ubv.edu.ve no se localizó una guía pública única que detalle el listado exacto por cada una de estas cinco fases):   
+concisa.net.ve
+
+Análisis: Especificación de requerimientos (funcionales y no funcionales), levantamiento de procesos actuales, casos de uso o historias de usuario, diagramas de flujo o procesos y modelo preliminar de datos o dominio del problema.
+
+Desarrollo (Diseño): Arquitectura del sistema, diseño de base de datos (modelo entidad-relación y esquema lógico), diseño de interfaces de usuario (prototipos, wireframes o mockups), diseño de módulos/componentes y definición de estándares técnicos.
+
+Codificación: Código fuente documentado y versionado (en repositorio), scripts de creación o migración de base de datos, módulos y servicios implementados, configuraciones del entorno y documentación técnica básica del código.
+
+Implementación: Sistema desplegado en el entorno de producción o uso comunitario/institucional, base de datos poblada o configurada, manuales de usuario y de instalación/operación, y jornadas de capacitación o entrega formal a los usuarios.
+
+Pruebas: Plan y casos de prueba, matrices o registros de ejecución de pruebas (funcionales, de integración, de rendimiento o aceptación de usuario), reporte de errores o incidencias detectadas y acta o evidencia de corrección y validación final.
+
+
+
+¿Qué productos corresponden específicamente a la fase de análisis en la metodología de desarrollo de software?
+En los proyectos de desarrollo de software del PFGIGS de la Universidad Bolivariana de Venezuela (UBV) —cuyos formatos o nombres exactos pueden variar según el lineamiento interno de la sede o coordinación, ya que no se localizó un listado oficial único publicado en el dominio ubv.edu.ve— los productos correspondientes a la fase de análisis son:   
+Acta Académica
+
+Levantamiento y captura de requerimientos: Registro de necesidades del usuario y de la comunidad o institución, entrevistas, encuestas y diagnóstico del problema o situación actual.   
+Scribd
+
+Especificación de requerimientos (funcionales y no funcionales): Documento o matriz que detalla lo que el sistema debe hacer (funciones, roles, reglas de negocio) y sus atributos de calidad o restricciones (seguridad, rendimiento, disponibilidad, compatibilidad).   
+Scribd
+
+Modelado de procesos actuales y propuestos: Diagramas de flujo o flujogramas que describen cómo operan los procesos manuales o actuales y cómo se espera que funcionen con el sistema.
+
+Casos de uso o historias de usuario: Descripción de las interacciones entre los actores (usuarios, administradores, coordinadores) y el sistema para cumplir objetivos concretos.   
+Scribd
+
+Modelo conceptual o preliminar de datos y dominio: Identificación de entidades principales, atributos y relaciones iniciales del problema antes de pasar al diseño técnico de la base de datos.
+
+Alcance, actores y restricciones iniciales: Definición de límites del sistema, roles involucrados, supuestos y condicionantes técnicos u operativos detectados en el diagnóstico.
+
+
+¿Qué productos corresponden específicamente a la fase de desarrollo en la metodología de desarrollo de software?
+En los proyectos de desarrollo de software de la Universidad Bolivariana de Venezuela (UBV) —cuyos nombres exactos, plantillas o exigencias formales pueden variar según los lineamientos de cada sede, coordinación o unidad curricular— los productos que corresponden específicamente a la fase de desarrollo (entendida habitualmente como la etapa de diseño técnico y construcción/armado de la solución a partir de los requerimientos) son:
+
+Diseño de la arquitectura del sistema: Definición de la estructura general del software, componentes principales, capas o módulos, flujos de comunicación e integración con servicios o bases de datos.
+
+Diseño de base de datos: Modelo lógico y físico de datos, definición de tablas o colecciones, campos, tipos de datos, llaves primarias/foráneas, índices y relaciones.
+
+Diseño de interfaces de usuario (UI) y experiencia (UX): Prototipos, wireframes, maquetas o flujos de navegación que representan las pantallas, formularios, reportes y vistas del sistema.
+
+Diseño detallado de módulos y componentes: Especificación de clases, funciones, endpoints/APIs, reglas de negocio y estructuras de datos necesarias para construir cada parte del sistema.
+
+Configuración del entorno de desarrollo y estándares técnicos: Definición de convenciones de código, estructura de carpetas, librerías o frameworks seleccionados y entornos locales/de desarrollo listos para construir.
+
+Módulos o componentes construidos: En los enfoques donde "desarrollo" abarca también la materialización inicial del sistema antes de la codificación completa o las pruebas integradas, incluye los módulos funcionales construidos, servicios/APIs base y scripts iniciales de datos.
+
+
+A continuación tienes respuestas amplias y precisas a las 9 preguntas, contextualizadas en los proyectos del **Programa de Formación de Grado en Informática para la Gestión Social (PFGIGS)** y la **Investigación Acción Participativa (IAP)** de la **Universidad Bolivariana de Venezuela (UBV)** (teniendo en cuenta que en los portales públicos consultados en `ubv.edu.ve` no se encuentra un manual único estandarizado que detalle cada entregable técnico por fase ni todos los formularios internos de seguimiento, por lo que se integran los lineamientos metodológicos de proyectos sociotecnológicos y de ingeniería de software aplicables al entorno UBV).
+
+---
+
+### 1. ¿Cuáles son las principales dificultades que existen en el seguimiento de los proyectos en la UBV?
+
+En el seguimiento de los proyectos sociotecnológicos y de informática en la UBV suelen presentarse dificultades tanto metodológicas como operativas y administrativas:
+
+* **Falta de claridad sobre los entregables por fase del ciclo de software:** Los equipos de estudiantes y, en ocasiones, los criterios de revisión no cuentan con una correspondencia unificada entre las etapas de **análisis, desarrollo, codificación, implementación y pruebas** y los artefactos concretos que demuestran avance real.
+* **Desconocimiento de los trámites y requisitos administrativos del seguimiento:** Los estudiantes y tutores muchas veces desconocen qué constancias, avales, actas, registros o reportes administrativos se exigen durante la fase de seguimiento (y ante qué instancias o coordinaciones/sistemas institucionales se tramitan), lo que provoca entregas tardías o incompletas.
+* **Desarticulación entre el avance comunitario/IAP y el avance técnico del software:** En el enfoque de la UBV, el proyecto combina diagnóstico participativo y transformación social con construcción de soluciones tecnológicas; cuando el seguimiento prioriza solo el documento narrativo o solo el código, se pierde trazabilidad del cumplimiento integral.
+* **Dificultades de articulación y validación en territorio:** La coordinación de horarios, disponibilidad de actores comunitarios o institucionales, rotación de integrantes o limitaciones de infraestructura/entornos de prueba suelen retrasar las validaciones requeridas para cerrar etapas.
+
+---
+
+### 2. ¿Cuáles son los productos generados según la metodología de desarrollo de software en cada una de las fases del proyecto (análisis, desarrollo, codificación, implementación y pruebas)?
+
+En un proyecto de software enmarcado en el PFGIGS de la UBV, cada fase genera productos específicos que permiten auditar el progreso técnico y su pertinencia frente al problema detectado:
+
+* **Análisis:** Diagnóstico y levantamiento de requerimientos, especificación de requerimientos funcionales y no funcionales, casos de uso o historias de usuario, modelado de procesos (actual y propuesto) y modelo conceptual de datos.
+* **Desarrollo:** Arquitectura del sistema, diseño lógico y físico de base de datos, prototipos o diseño de interfaces (UI/UX), diseño detallado de módulos/componentes y definición de estándares técnicos.
+* **Codificación:** Código fuente estructurado y versionado, scripts de base de datos y migraciones, módulos/servicios o APIs programados, archivos de configuración y documentación técnica del código.
+* **Implementación:** Despliegue del sistema en el entorno operativo/comunitario o institucional, base de datos inicializada, manuales de usuario y de despliegue/administración, y actas o registros de capacitación y entrega.
+* **Pruebas:** Plan de pruebas, casos de prueba, bitácora o matriz de ejecución de pruebas (funcionales, integración, usabilidad/aceptación), registro de defectos/incidencias y acta de corrección y validación final.
+
+---
+
+### 3. ¿Qué productos corresponden específicamente a la fase de análisis en la metodología de desarrollo de software?
+
+La fase de análisis busca comprender a fondo el problema, el contexto organizativo o comunitario y los requisitos del sistema antes de diseñar la solución:
+
+* **Acta o registro del levantamiento de información:** Notas de entrevistas, encuestas, observaciones o talleres con usuarios y actores clave (articulado con el diagnóstico participativo del proyecto).
+* **Documento de especificación de requerimientos:** Listado priorizado de **requerimientos funcionales** (lo que el sistema debe hacer, roles y permisos, flujos de negocio) y **requerimientos no funcionales** (seguridad, rendimiento, disponibilidad, usabilidad, compatibilidad).
+* **Diagramas de procesos (AS-IS / TO-BE):** Representación gráfica del flujo actual de trabajo y del flujo propuesto con el soporte del sistema.
+* **Casos de uso, historias de usuario y reglas de negocio:** Especificación de actores, escenarios principales y alternativos, criterios de aceptación y restricciones normativas o de cálculo.
+* **Modelo conceptual de datos y alcance del sistema:** Identificación de entidades principales, atributos clave, relaciones de dominio, límites del sistema y supuestos iniciales.
+
+---
+
+### 4. ¿Qué productos corresponden específicamente a la fase de desarrollo en la metodología de desarrollo de software?
+
+En el contexto de esta metodología, la fase de desarrollo corresponde al **diseño técnico y estructuración de la solución** (y, según el modelo aplicado, a la construcción inicial de componentes base) a partir de los requisitos aprobados:
+
+* **Documento o diagrama de arquitectura del software:** Definición de capas, módulos o servicios, patrones arquitectónicos, flujos de datos entre componentes e integraciones externas.
+* **Diseño de base de datos (lógico y físico):** Diagrama entidad-relación (DER), definición de tablas, campos, tipos de datos, claves primarias y foráneas, restricciones de integridad y scripts base de estructura.
+* **Prototipos y diseño de interfaces (UI/UX):** Wireframes, mockups o prototipos navegables de pantallas, formularios, menús y reportes, alineados con la usabilidad y accesibilidad requeridas.
+* **Especificación detallada de módulos y componentes:** Definición de funciones, clases, endpoints/interfaces, estructuras de payloads/respuestas y lógica de negocio por módulo.
+* **Estándares de desarrollo y configuración de entorno:** Guía de estilo/convenciones de nombres, estructura del repositorio, selección de librerías/frameworks y configuración del entorno de desarrollo.
+
+---
+
+### 5. ¿Qué productos corresponden específicamente a la fase de codificación en la metodología de desarrollo de software?
+
+La fase de codificación materializa los diseños en programas ejecutables y mantenibles:
+
+* **Código fuente del sistema:** Archivos fuente organizados por módulos/capas (frontend, backend, servicios, utilidades) escritos bajo los estándares acordados.
+* **Historial y repositorio de control de versiones:** Repositorio (por ejemplo, Git) con commits descriptivos, ramas organizadas y trazabilidad de cambios.
+* **Scripts de base de datos y datos semilla:** Scripts de creación/alteración de tablas, vistas, índices, procedimientos o migraciones y datos iniciales/de prueba necesarios para operar.
+* **Componentes, módulos y endpoints implementados:** Lógica de autenticación/autorización, validaciones, reglas de negocio, consultas a base de datos y conexiones de red/API operativas.
+* **Documentación técnica del código:** Comentarios en funciones críticas, variables de entorno de ejemplo (`.env.example`), dependencias declaradas y guía rápida para levantar el proyecto en local.
+
+---
+
+### 6. ¿Qué productos corresponden específicamente a la fase de implementación en la metodología de desarrollo de software?
+
+La fase de implementación (o despliegue y puesta en marcha) lleva el software validado al entorno real de operación con los usuarios finales:
+
+* **Sistema desplegado y operativo en producción:** Aplicación instalada y configurada en el servidor, equipo o entorno acordado para su uso cotidiano, con respaldos configurados.
+* **Base de datos inicializada y depurada:** Estructura productiva creada, parámetros cargados y datos migrados o depurados sin información de prueba residual.
+* **Manual de usuario:** Guía práctica dirigida a los usuarios finales con pasos ilustrados para ejecutar tareas, gestionar registros, generar reportes y resolver errores comunes.
+* **Manual técnico / de instalación y operación:** Instrucciones de despliegue, configuración de entorno, variables, respaldo/recuperación y mantenimiento básico para administradores o responsables técnicos.
+* **Evidencia de capacitación y acta de entrega/recepción:** Registro de talleres o inducciones realizadas a los usuarios y constancia/acta de entrega o puesta en marcha del sistema.
+
+---
+
+### 7. ¿Qué productos corresponden específicamente a la fase de pruebas en la metodología de desarrollo de software?
+
+La fase de pruebas verifica que el software cumpla los requisitos funcionales y no funcionales y detecta fallos antes o durante su puesta en uso:
+
+* **Plan de pruebas:** Documento que define el alcance de lo que se va a probar, tipos de prueba (unitarias, de integración, funcionales/del sistema, de usabilidad/aceptación), criterios de entrada/salida, roles y entorno de pruebas.
+* **Casos de prueba y escenarios:** Especificación paso a paso de entradas, condiciones previas, acciones y resultados esperados para cada funcionalidad y flujo crítico.
+* **Matriz o bitácora de ejecución de pruebas:** Registro de cada prueba ejecutada, fecha, responsable, datos usados y estado (*aprobado* o *fallido*) con capturas o evidencias.
+* **Reporte de incidencias o defectos (bugs):** Detalle de errores encontrados, severidad/prioridad, pasos para reproducirlos y estado de corrección.
+* **Informe o acta de cierre de pruebas y validación:** Resumen de defectos resueltos y pendientes, verificación de regresión y conformidad/validación de que el sistema está apto para implementación o uso.
+
+---
+
+### 8. ¿Cuáles son los trámites administrativos que se generan durante la fase de seguimiento de un proyecto en la UBV?
+
+Durante la fase de seguimiento de un proyecto en la UBV, los trámites administrativos suelen girar en torno a la acreditación, control académico-comunitario y formalización del avance ante las instancias correspondientes (coordinación de proyecto/PFG, tutoría, consejo o instancia comunitaria/institucional y sistemas de registro/seguimiento):
+
+* **Consignación de informes de avance y bitácoras/registros de seguimiento:** Entrega periódica de avances del proyecto (técnicos, metodológicos y de actividades) y registros de reuniones, visitas o jornadas de trabajo.
+* **Avales y firmas de validación:** Aval del tutor académico/asesor y, cuando aplique, constancias o avales de la comunidad, consejo comunal, institución u organización beneficiaria que respalden el trabajo realizado.
+* **Actualización de registro o carga en sistemas/planillas de control:** Registro o actualización de datos del proyecto, integrantes, estatus o entregables en las planillas o plataformas institucionales de seguimiento/gestión académica.
+* **Solicitudes de cambios, prórrogas o ajustes administrativos:** Trámites formales para notificar modificaciones de alcance, reasignación de tareas/integrantes, reprogramación de actividades o prórrogas de entrega.
+* **Actas de revisión, socialización o entrega parcial/final:** Documentos formales que certifican evaluaciones de avance, presentaciones/socializaciones o la entrega de productos parciales y finales.
+
+---
+
+### 9. ¿Cómo se realiza o en qué consiste la fase de seguimiento de un proyecto dentro de la UBV?
+
+En la UBV, la fase de seguimiento consiste en el **acompañamiento, control y verificación continua** del proyecto a lo largo de su ejecución para asegurar que avance conforme a los objetivos planteados, a la metodología (como la IAP y el desarrollo de software) y a los requerimientos académicos y comunitarios/institucionales:
+
+1. **Revisión periódica de avances y cronograma:** Se contrasta lo planificado frente a lo ejecutado en sesiones de tutoría y trabajo de equipo, identificando desviaciones, cuellos de botella o riesgos a tiempo.
+2. **Verificación de productos metodológicos y técnicos:** Se evalúa que los entregables de cada fase (diagnóstico, análisis, diseño, código, pruebas, implementación) estén completos, coherentes entre sí y alineados con las necesidades reales.
+3. **Articulación con la comunidad o institución y con la tutoría:** Se validan acuerdos, avances y retroalimentaciones con los actores involucrados y se reciben orientaciones correctivas del tutor y la coordinación del proyecto.
+4. **Cumplimiento de requisitos y trámites administrativos:** Se formalizan los soportes, avales, informes y registros exigidos para validar el progreso del equipo y habilitar el paso a las siguientes etapas o cierres evaluativos.
+
+
+
+
