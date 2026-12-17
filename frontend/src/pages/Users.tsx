@@ -1,18 +1,34 @@
+import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { PlusOutlined } from "@ant-design/icons";
 import { usersApi } from "../api";
-import { message } from "antd";
-import { Input, Button, Space, Modal } from "antd";
+import { Button, Empty, Typography } from "antd";
 import type { User, UserCreate } from "../types";
 
 export const UsersPage = () => {
+  const navigate = useNavigate();
   const { data: users, isLoading } = useQuery({
     queryKey: ["users"],
     queryFn: () => usersApi.list(0, 50),
   });
 
   return (
-    <div style={{ padding: 24 }}>
-      <h2 style={{ marginBottom: 16 }}>Usuarios</h2>
+    <div className="page-stack">
+      <div className="section-heading">
+        <div>
+          <Typography.Title level={4}>Directorio de usuarios</Typography.Title>
+          <Typography.Text type="secondary">
+            Administra las cuentas con acceso a la plataforma.
+          </Typography.Text>
+        </div>
+        <Button
+          icon={<PlusOutlined />}
+          onClick={() => navigate("/users/create")}
+          type="primary"
+        >
+          Crear usuario
+        </Button>
+      </div>
 
       {isLoading ? (
         <p>Cargando usuarios...</p>
@@ -40,7 +56,7 @@ export const UsersPage = () => {
           </table>
         </div>
       ) : (
-        <p style={{ color: "#64748b" }}>No se encontraron usuarios.</p>
+        <Empty description="No hay usuarios para mostrar" />
       )}
     </div>
   );

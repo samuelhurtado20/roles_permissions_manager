@@ -1,14 +1,15 @@
+import { useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
+import { Button, Card, Form, Input, message, Space, Typography } from "antd";
 import { projectsApi } from "../api";
-import { message } from "antd";
-import { Form, Input, Button } from "antd";
 import { z } from "zod";
 import { createProjectSchema } from "../validation/schemas";
 import type { ProjectCreate } from "../types";
 
 export const ProjectCreatePage = () => {
+  const navigate = useNavigate();
   const [form] = Form.useForm();
-  const { mutateAsync: createProject } = useMutation({
+  const { mutateAsync: createProject, isPending } = useMutation({
     mutationFn: (data: ProjectCreate) => projectsApi.create(data),
   });
 
@@ -17,34 +18,42 @@ export const ProjectCreatePage = () => {
       const validated = createProjectSchema.parse(values);
       await createProject(validated);
       message.success("Proyecto creado correctamente");
+      navigate("/projects");
     } catch (error: any) {
       message.error(error.detail || "Error al crear proyecto");
     }
   };
 
   return (
-    <div style={{ padding: 24 }}>
-      <h2 style={{ marginBottom: 16 }}>Crear Proyecto</h2>
-      <Form form={form} onFinish={onFinish} layout="vertical" style={{ maxWidth: 400 }}>
+    <div className="page-stack">
+      <div className="form-page-intro">
+        <Typography.Title level={4}>Crear proyecto</Typography.Title>
+        <Typography.Text type="secondary">
+          Crea un espacio para organizar usuarios, documentos y conversaciones.
+        </Typography.Text>
+      </div>
+      <Card className="form-card" bordered={false}>
+      <Form form={form} layout="vertical" onFinish={onFinish}>
         <Form.Item
+          label="Nombre del proyecto"
           name="name"
           rules={[{ required: true, message: "El nombre es requerido" }]}
         >
-          <label>Nombre del Proyecto</label>
           <Input placeholder="ej. proyecto_ubv" />
         </Form.Item>
-        <Form.Item
-          name="description"
-        >
-          <label>Descripción</label>
+        <Form.Item label="Descripción" name="description">
           <Input.TextArea placeholder="Descripción del proyecto" />
         </Form.Item>
         <Form.Item>
-          <Button type="primary" htmlType="submit">
-            Crear Proyecto
-          </Button>
+          <Space>
+            <Button loading={isPending} type="primary" htmlType="submit">
+              Crear proyecto
+            </Button>
+            <Button onClick={() => navigate("/projects")}>Cancelar</Button>
+          </Space>
         </Form.Item>
       </Form>
+      </Card>
     </div>
   );
 };

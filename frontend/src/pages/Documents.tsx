@@ -1,18 +1,20 @@
 import { useState } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { documentsApi } from "../api";
-import { message } from "antd";
-import { Input, Button } from "antd";
+import { Button, Card, Empty, Input, message, Space, Typography } from "antd";
+import { DeleteOutlined, FileAddOutlined } from "@ant-design/icons";
 import type { Document } from "../types";
 
 export const DocumentsPage = () => {
   const [query, setQuery] = useState("");
+  const queryClient = useQueryClient();
   const { data: documents, isLoading } = useQuery({
     queryKey: ["documents"],
     queryFn: () => documentsApi.list(0, 50),
   });
-  const { mutateAsync: processDocs } = useMutation({
+  const { mutateAsync: processDocs, isPending: isProcessing } = useMutation({
     mutationFn: documentsApi.process,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["documents"] }),
   });
 
   const handleProcess = async () => {
@@ -27,6 +29,7 @@ export const DocumentsPage = () => {
   const handleDelete = async (id: string) => {
     try {
       await documentsApi.delete(id);
+      await queryClient.invalidateQueries({ queryKey: ["documents"] });
       message.success("Documento eliminado");
     } catch (error: any) {
       message.error(error.detail || "Error al eliminar");
@@ -38,24 +41,35 @@ export const DocumentsPage = () => {
   ) || [];
 
   return (
-    <div style={{ padding: 24 }}>
-      <h2 style={{ marginBottom: 16 }}>Documentos</h2>
-      <div style={{ marginBottom: 16, display: "flex", gap: 8, alignItems: "center" }}>
+    <div className="page-stack">
+      <div className="section-heading">
+        <div>
+          <Typography.Title level={4}>Biblioteca de documentos</Typography.Title>
+          <Typography.Text type="secondary">
+            Busca, consulta e ingresa documentos al repositorio institucional.
+          </Typography.Text>
+        </div>
+        <Button
+          icon={<FileAddOutlined />}
+          loading={isProcessing}
+          onClick={() => void handleProcess()}
+          type="primary"
+        >
+          Ingresar documentos
+        </Button>
+      </div>
+      <div className="document-toolbar">
         <Input
           placeholder="Buscar documentos..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          style={{ width: 300 }}
         />
-        <Button type="primary" onClick={handleProcess} disabled={isLoading}>
-          {isLoading ? "Procesando..." : "Ingerir Documentos"}
-        </Button>
       </div>
 
       {isLoading ? (
         <p>Cargando documentos...</p>
       ) : filteredRecords.length > 0 ? (
-        <div style={{ border: "1px solid #e2e8f0", borderRadius: 8, padding: 16 }}>
+        <Card className="table-card" bordered={false}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
               <tr style={{ borderBottom: "1px solid #e2e8f0", textAlign: "left" }}>
@@ -76,7 +90,13 @@ export const DocumentsPage = () => {
                   <td style={{ padding: 8 }}>{doc.status}</td>
                   <td style={{ padding: 8 }}>{doc.total_chunks}</td>
                   <td style={{ padding: 8 }}>
-                    <Button size="small" onClick={() => handleDelete(doc.id)} danger>
+                    <Button
+                      aria-label={`Eliminar ${doc.filename}`}
+                      icon={<DeleteOutlined />}
+                      onClick={() => void handleDelete(doc.id)}
+                      size="small"
+                      danger
+                    >
                       Eliminar
                     </Button>
                   </td>
@@ -84,9 +104,11 @@ export const DocumentsPage = () => {
               ))}
             </tbody>
           </table>
-        </div>
+        </Card>
       ) : (
-        <p style={{ color: "#64748b" }}>No se encontraron documentos.</p>
+        <Card className="table-card" bordered={false}>
+          <Empty description="No se encontraron documentos" />
+        </Card>
       )}
     </div>
   );

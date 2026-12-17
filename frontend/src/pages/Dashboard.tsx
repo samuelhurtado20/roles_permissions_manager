@@ -1,9 +1,20 @@
+import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import {
+  ArrowRightOutlined,
+  DatabaseOutlined,
+  FileSearchOutlined,
+  MessageOutlined,
+  PlusOutlined,
+  TeamOutlined,
+} from "@ant-design/icons";
+import { Button, Card, Col, Empty, Row, Space, Statistic, Table, Typography } from "antd";
 import { documentsApi, rolesApi } from "../api";
-import { message } from "antd";
-import { Table, Button } from "antd";
+import { useAuth } from "../hooks/useAuth";
 
 export const DashboardPage = () => {
+  const navigate = useNavigate();
+  const { role, user } = useAuth();
   const { data: documents, isLoading: docsLoading } = useQuery({
     queryKey: ["documents", { skip: 0, limit: 5 }],
     queryFn: () => documentsApi.list(0, 5),
@@ -13,55 +24,125 @@ export const DashboardPage = () => {
     queryFn: () => rolesApi.list(0, 20),
   });
 
-  const handleProcess = async () => {
-    try {
-      const result = await documentsApi.process();
-      message.success(`Procesamiento completado: ${result.processed} éxitos, ${result.failed} fallos`);
-    } catch (error: any) {
-      message.error(error.detail || "Error al procesar documentos");
-    }
-  };
+  const documentRows = documents?.records ?? [];
+  const roleCount = roles?.length ?? 0;
 
   return (
-    <div style={{ padding: 24 }}>
-      <h2 style={{ marginBottom: 24 }}>Panel de Control</h2>
+    <div className="page-stack">
+      <section className="welcome-panel">
+        <div>
+          <Typography.Text className="welcome-kicker">TU ESPACIO ACADÉMICO</Typography.Text>
+          <Typography.Title level={2}>
+            Hola{user?.name ? `, ${user.name.split(" ")[0]}` : ""}
+          </Typography.Title>
+          <Typography.Paragraph>
+            Consulta documentos institucionales y continúa tu trabajo con el asistente UBV.
+          </Typography.Paragraph>
+        </div>
+        <div className="welcome-actions">
+          <Button
+            icon={<MessageOutlined />}
+            onClick={() => navigate("/chat")}
+            type="primary"
+          >
+            Abrir asistente
+          </Button>
+          <Button
+            icon={<FileSearchOutlined />}
+            onClick={() => navigate("/documents")}
+          >
+            Explorar documentos
+          </Button>
+        </div>
+      </section>
 
-      <div style={{ marginBottom: 24 }}>
-        <h3>Documentos Registrados</h3>
-        {docsLoading ? (
-          <p>Cargando...</p>
-        ) : documents && documents.records.length > 0 ? (
-          <Table
-            dataSource={documents.records}
-            columns={[
-              { title: "Nombre", dataIndex: "filename", key: "filename" },
-              { title: "Tipo", dataIndex: "doc_type", key: "doc_type" },
-              { title: "Nivel Egreso", dataIndex: "nivel_egreso", key: "nivel_egreso" },
-              { title: "Estado", dataIndex: "status", key: "status" },
-              { title: "Chunks", dataIndex: "total_chunks", key: "total_chunks" },
-            ]}
-          />
-        ) : (
-          <p>No hay documentos registrados.</p>
-        )}
-      </div>
+      <Row gutter={[16, 16]}>
+        <Col xs={24} sm={12} xl={8}>
+          <Card className="stat-card" bordered={false}>
+            <Statistic
+              loading={docsLoading}
+              title="Documentos disponibles"
+              value={documents?.total ?? documentRows.length}
+              prefix={<DatabaseOutlined />}
+            />
+            <span className="stat-footnote">Repositorio institucional UBV</span>
+          </Card>
+        </Col>
+        <Col xs={24} sm={12} xl={8}>
+          <Card className="stat-card" bordered={false}>
+            <Statistic
+              loading={rolesLoading}
+              title="Roles del sistema"
+              value={roleCount}
+              prefix={<TeamOutlined />}
+            />
+            <span className="stat-footnote">Acceso actual: {role ?? "sin rol"}</span>
+          </Card>
+        </Col>
+        <Col xs={24} sm={24} xl={8}>
+          <Card className="stat-card stat-action-card" bordered={false}>
+            <div className="stat-action-copy">
+              <span className="stat-action-icon"><MessageOutlined /></span>
+              <div>
+                <strong>¿Tienes una consulta?</strong>
+                <span>Pregunta sobre los documentos de la UBV.</span>
+              </div>
+            </div>
+            <Button
+              icon={<ArrowRightOutlined />}
+              onClick={() => navigate("/chat")}
+              type="link"
+            >
+              Iniciar conversación
+            </Button>
+          </Card>
+        </Col>
+      </Row>
 
-      <div style={{ marginBottom: 24 }}>
-        <h3>Roles Registrados</h3>
-        {rolesLoading ? (
-          <p>Cargando...</p>
-        ) : roles && roles.length > 0 ? (
-          <p>{roles.length} roles registrados</p>
-        ) : (
-          <p>No hay roles registrados.</p>
-        )}
-      </div>
-
-      <div style={{ marginTop: 32 }}>
-        <Button type="primary" onClick={handleProcess} disabled={docsLoading}>
-          {docsLoading ? "Procesando..." : "Ingerir Documentos"}
-        </Button>
-      </div>
+      <section className="content-section">
+        <div className="section-heading">
+          <div>
+            <Typography.Title level={4}>Documentos recientes</Typography.Title>
+            <Typography.Text type="secondary">
+              Consulta el contenido disponible para las respuestas del asistente.
+            </Typography.Text>
+          </div>
+          <Space>
+            {role === "admin" && (
+              <Button
+                icon={<PlusOutlined />}
+                onClick={() => navigate("/documents")}
+              >
+                Ingresar documentos
+              </Button>
+            )}
+            <Button type="link" onClick={() => navigate("/documents")}>
+              Ver todos <ArrowRightOutlined />
+            </Button>
+          </Space>
+        </div>
+        <Card className="table-card" bordered={false}>
+          {documentRows.length > 0 ? (
+            <Table
+              columns={[
+                { title: "Documento", dataIndex: "filename", key: "filename" },
+                { title: "Tipo", dataIndex: "doc_type", key: "doc_type" },
+                { title: "Fragmentos", dataIndex: "total_chunks", key: "total_chunks" },
+                { title: "Estado", dataIndex: "status", key: "status" },
+              ]}
+              dataSource={documentRows}
+              pagination={false}
+              rowKey="id"
+              size="middle"
+            />
+          ) : (
+            <Empty
+              description="Todavía no hay documentos para mostrar"
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+            />
+          )}
+        </Card>
+      </section>
     </div>
   );
 };

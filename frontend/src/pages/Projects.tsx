@@ -1,16 +1,34 @@
+import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { PlusOutlined } from "@ant-design/icons";
+import { Button, Empty, Typography } from "antd";
 import { projectsApi } from "../api";
 import type { Project } from "../types";
 
 export const ProjectsPage = () => {
+  const navigate = useNavigate();
   const { data: projects, isLoading } = useQuery({
     queryKey: ["projects"],
     queryFn: projectsApi.list,
   });
 
   return (
-    <div style={{ padding: 24 }}>
-      <h2 style={{ marginBottom: 16 }}>Proyectos</h2>
+    <div className="page-stack">
+      <div className="section-heading">
+        <div>
+          <Typography.Title level={4}>Proyectos</Typography.Title>
+          <Typography.Text type="secondary">
+            Organiza la información académica por proyecto.
+          </Typography.Text>
+        </div>
+        <Button
+          icon={<PlusOutlined />}
+          onClick={() => navigate("/projects/create")}
+          type="primary"
+        >
+          Crear proyecto
+        </Button>
+      </div>
 
       {isLoading ? (
         <p>Cargando proyectos...</p>
@@ -34,7 +52,7 @@ export const ProjectsPage = () => {
           </table>
         </div>
       ) : (
-        <p style={{ color: "#64748b" }}>No se encontraron proyectos.</p>
+        <Empty description="No hay proyectos para mostrar" />
       )}
     </div>
   );

@@ -1,16 +1,34 @@
+import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { PlusOutlined } from "@ant-design/icons";
+import { Button, Empty, Typography } from "antd";
 import { rolesApi } from "../api";
 import type { Role } from "../types";
 
 export const RolesPage = () => {
+  const navigate = useNavigate();
   const { data: roles, isLoading } = useQuery({
     queryKey: ["roles"],
     queryFn: () => rolesApi.list(0, 50),
   });
 
   return (
-    <div style={{ padding: 24 }}>
-      <h2 style={{ marginBottom: 16 }}>Roles</h2>
+    <div className="page-stack">
+      <div className="section-heading">
+        <div>
+          <Typography.Title level={4}>Roles y perfiles</Typography.Title>
+          <Typography.Text type="secondary">
+            Consulta los perfiles y el estado de cada uno.
+          </Typography.Text>
+        </div>
+        <Button
+          icon={<PlusOutlined />}
+          onClick={() => navigate("/roles/create")}
+          type="primary"
+        >
+          Crear rol
+        </Button>
+      </div>
 
       {isLoading ? (
         <p>Cargando roles...</p>
@@ -38,7 +56,7 @@ export const RolesPage = () => {
           </table>
         </div>
       ) : (
-        <p style={{ color: "#64748b" }}>No se encontraron roles.</p>
+        <Empty description="No hay roles para mostrar" />
       )}
     </div>
   );

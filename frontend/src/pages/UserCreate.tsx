@@ -1,14 +1,15 @@
+import { useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
+import { Checkbox, Button, Card, Form, Input, message, Space, Typography } from "antd";
 import { usersApi } from "../api";
-import { message } from "antd";
-import { Form, Input, Button } from "antd";
 import { z } from "zod";
 import { createUserSchema } from "../validation/schemas";
 import type { UserCreate } from "../types";
 
 export const UserCreatePage = () => {
+  const navigate = useNavigate();
   const [form] = Form.useForm();
-  const { mutateAsync: createUser } = useMutation({
+  const { mutateAsync: createUser, isPending } = useMutation({
     mutationFn: (data: UserCreate) => usersApi.create(data),
   });
 
@@ -17,49 +18,61 @@ export const UserCreatePage = () => {
       const validated = createUserSchema.parse(values);
       await createUser(validated);
       message.success("Usuario creado correctamente");
+      navigate("/users");
     } catch (error: any) {
       message.error(error.detail || "Error al crear usuario");
     }
   };
 
   return (
-    <div style={{ padding: 24 }}>
-      <h2 style={{ marginBottom: 16 }}>Crear Usuario</h2>
-      <Form form={form} onFinish={onFinish} layout="vertical" style={{ maxWidth: 400 }}>
+    <div className="page-stack">
+      <div className="form-page-intro">
+        <Typography.Title level={4}>Crear usuario</Typography.Title>
+        <Typography.Text type="secondary">
+          Agrega una cuenta para que pueda acceder al espacio académico.
+        </Typography.Text>
+      </div>
+      <Card className="form-card" bordered={false}>
+      <Form
+        form={form}
+        initialValues={{ is_active: true }}
+        layout="vertical"
+        onFinish={onFinish}
+      >
         <Form.Item
+          label="Correo electrónico"
           name="email"
           rules={[{ required: true, message: "El email es requerido" }, { type: "email", message: "Email inválido" }]}
         >
-          <label>Correo Electrónico</label>
           <Input placeholder="correo@test.local" />
         </Form.Item>
         <Form.Item
+          label="Nombre completo"
           name="name"
           rules={[{ required: true, message: "El nombre es requerido" }]}
         >
-          <label>Nombre</label>
           <Input placeholder="Nombre completo" />
         </Form.Item>
         <Form.Item
+          label="Contraseña"
           name="password"
           rules={[{ required: true, min: 8, message: "Mínimo 8 caracteres" }]}
         >
-          <label>Contraseña</label>
-          <Input type="password" />
+          <Input.Password />
         </Form.Item>
-        <Form.Item
-          name="is_active"
-          valuePropName="checked"
-        >
-          <label>Activo</label>
-          <input type="checkbox" defaultChecked />
+        <Form.Item name="is_active" valuePropName="checked">
+          <Checkbox>Cuenta activa</Checkbox>
         </Form.Item>
         <Form.Item>
-          <Button type="primary" htmlType="submit">
-            Crear Usuario
-          </Button>
+          <Space>
+            <Button loading={isPending} type="primary" htmlType="submit">
+              Crear usuario
+            </Button>
+            <Button onClick={() => navigate("/users")}>Cancelar</Button>
+          </Space>
         </Form.Item>
       </Form>
+      </Card>
     </div>
   );
 };

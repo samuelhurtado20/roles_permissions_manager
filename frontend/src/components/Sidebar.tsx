@@ -1,45 +1,147 @@
 import { Menu } from "antd";
+import type { MenuProps } from "antd";
 import {
   DatabaseOutlined,
   HomeOutlined,
   MessageOutlined,
-  UserOutlined,
-  TeamOutlined,
-  SafetyCertificateOutlined,
   ProjectOutlined,
   RobotOutlined,
+  SafetyCertificateOutlined,
+  TeamOutlined,
+  UserOutlined,
 } from "@ant-design/icons";
+import type { RoleName } from "../types";
 
 interface SidebarProps {
   activePath: string;
+  isOpen: boolean;
   onNavigate: (path: string) => void;
-  role: string | null;
+  role: RoleName | null;
 }
 
-export const Sidebar = ({ activePath, onNavigate, role }: SidebarProps) => {
-  const items = [
-    { path: "/dashboard", label: "Dashboard", icon: <HomeOutlined /> },
-    { path: "/chat", label: "Chat", icon: <MessageOutlined />, roles: ["admin", "student"] },
-    { path: "/documents", label: "Documentos", icon: <DatabaseOutlined />, roles: ["admin", "student", "reader"] },
-    { path: "/users", label: "Usuarios", icon: <UserOutlined />, roles: ["admin"] },
-    { path: "/roles", label: "Roles", icon: <TeamOutlined />, roles: ["admin", "reader"] },
-    { path: "/permissions", label: "Permisos", icon: <SafetyCertificateOutlined />, roles: ["admin", "reader"] },
-    { path: "/projects", label: "Proyectos", icon: <ProjectOutlined />, roles: ["admin"] },
-    { path: "/openai", label: "OpenAI", icon: <RobotOutlined />, roles: ["admin", "student"] },
+export const Sidebar = ({
+  activePath,
+  isOpen,
+  onNavigate,
+  role,
+}: SidebarProps) => {
+  const isAdmin = role === "admin";
+  const canChat = isAdmin || role === "student";
+  const canRead = isAdmin || role === "reader";
+
+  const items: MenuProps["items"] = [
+    {
+      type: "group",
+      label: "ESPACIO DE TRABAJO",
+      children: [
+        {
+          key: "/dashboard",
+          icon: <HomeOutlined />,
+          label: "Panel de control",
+        },
+        ...(canChat
+          ? [{ key: "/chat", icon: <MessageOutlined />, label: "Asistente" }]
+          : []),
+        {
+          key: "/documents",
+          icon: <DatabaseOutlined />,
+          label: "Documentos",
+        },
+        ...(canChat
+          ? [{ key: "/openai", icon: <RobotOutlined />, label: "OpenAI" }]
+          : []),
+      ],
+    },
+    ...(isAdmin || canRead
+      ? [
+          {
+            type: "group" as const,
+            label: "ADMINISTRACIÓN",
+            children: [
+              ...(isAdmin
+                ? [
+                    {
+                      key: "users",
+                      icon: <UserOutlined />,
+                      label: "Usuarios",
+                      children: [
+                        { key: "/users", label: "Ver usuarios" },
+                        { key: "/users/create", label: "Crear usuario" },
+                      ],
+                    },
+                  ]
+                : []),
+              {
+                key: "roles",
+                icon: <TeamOutlined />,
+                label: "Roles",
+                children: [
+                  { key: "/roles", label: "Ver roles" },
+                  ...(isAdmin
+                    ? [{ key: "/roles/create", label: "Crear rol" }]
+                    : []),
+                ],
+              },
+              {
+                key: "permissions",
+                icon: <SafetyCertificateOutlined />,
+                label: "Permisos",
+                children: [
+                  { key: "/permissions", label: "Ver permisos" },
+                  ...(isAdmin
+                    ? [{ key: "/permissions/create", label: "Crear permiso" }]
+                    : []),
+                ],
+              },
+              ...(isAdmin
+                ? [
+                    {
+                      key: "projects",
+                      icon: <ProjectOutlined />,
+                      label: "Proyectos",
+                      children: [
+                        { key: "/projects", label: "Ver proyectos" },
+                        { key: "/projects/create", label: "Crear proyecto" },
+                      ],
+                    },
+                  ]
+                : []),
+            ],
+          },
+        ]
+      : []),
   ];
 
+  const section = activePath.split("/")[1];
+
   return (
-    <Menu
-      mode="inline"
-      selectedKeys={[activePath]}
-      onClick={({ key }) => onNavigate(key)}
-      items={items
-        .filter((item) => !item.roles || (role && item.roles.includes(role)))
-        .map((item) => ({
-          key: item.path,
-          icon: item.icon,
-          label: item.label,
-        }))}
-    />
+    <aside className={`app-sidebar${isOpen ? " app-sidebar-open" : ""}`}>
+      <button
+        className="app-brand"
+        type="button"
+        onClick={() => onNavigate("/dashboard")}
+        aria-label="Ir al panel de control"
+      >
+        <span className="app-brand-mark">U</span>
+        <span className="app-brand-name">UBV <strong>RAG</strong></span>
+      </button>
+      <Menu
+        className="app-sidebar-menu"
+        mode="inline"
+        theme="dark"
+        selectedKeys={[activePath]}
+        defaultOpenKeys={section ? [section] : []}
+        items={items}
+        onClick={({ key }) => {
+          if (key.startsWith("/")) {
+            onNavigate(key);
+          }
+        }}
+      />
+      <div className="app-sidebar-footer">
+        <span className="app-status-dot" />
+        <span>Asistente académico UBV</span>
+      </div>
+    </aside>
   );
 };

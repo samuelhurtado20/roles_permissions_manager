@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { chatApi } from "../api";
-import { message } from "antd";
-import { Input, Button } from "antd";
+import { Button, Card, Empty, Input, message, Typography } from "antd";
 import type { ChatResponse } from "../types";
 
 export const ChatPage = () => {
@@ -14,16 +13,18 @@ export const ChatPage = () => {
     queryFn: () => chatApi.history(0, 20),
   });
 
-  const { mutateAsync: submitChat } = useMutation({
-    mutationFn: () => chatApi.submit({ question }),
+  const { mutateAsync: submitChat, isPending } = useMutation({
+    mutationFn: (value: string) => chatApi.submit({ question: value }),
   });
 
   const handleSend = async () => {
     if (!question.trim()) return;
 
+    const submittedQuestion = question.trim();
+    const messageId = Date.now().toString();
     const tempMessage: ChatResponse = {
-      id: Date.now().toString(),
-      question,
+      id: messageId,
+      question: submittedQuestion,
       answer: "Procesando...",
       source_type: "openai_api",
       similarity_score: null,
@@ -33,70 +34,94 @@ export const ChatPage = () => {
     setQuestion("");
 
     try {
-      const response = await submitChat();
-      setMessages(prev => {
-        const last = prev.at(-1);
-        if (last) {
-          last.answer = response.answer;
-          last.source_type = response.source_type || last.source_type;
-          last.similarity_score = response.similarity_score;
-        }
-        return prev;
-      });
+      const response = await submitChat(submittedQuestion);
+      setMessages((previous) =>
+        previous.map((item) =>
+          item.id === messageId
+            ? {
+                ...item,
+                answer: response.answer,
+                source_type: response.source_type || item.source_type,
+                similarity_score: response.similarity_score,
+              }
+            : item
+        )
+      );
     } catch (error: any) {
       message.error(error.detail || "Error al enviar mensaje");
-      setMessages(prev => {
-        const last = prev.at(-1);
-        if (last) {
-          last.answer = "Error. Por favor intenta nuevamente.";
-        }
-        return prev;
-      });
+      setMessages((previous) =>
+        previous.map((item) =>
+          item.id === messageId
+            ? { ...item, answer: "Error. Por favor intenta nuevamente." }
+            : item
+        )
+      );
     }
   };
 
   return (
-    <div style={{ padding: 24, maxHeight: "calc(100vh - 200px)", overflowY: "auto" }}>
-      <h2 style={{ marginBottom: 24 }}>Chat Semántico</h2>
-
-      {messages.length > 0 && (
-        <div style={{ borderBottom: "1px solid #e2e8f0", paddingBottom: 16, marginBottom: 16 }}>
-          {messages.map((msg, idx) => (
-            <div key={idx} style={{ marginBottom: 12 }}>
-              <strong style={{ color: "#1e293b" }}>Tú:</strong> {msg.question}
-              <div style={{ marginTop: 4, color: "#64748b", fontSize: 13 }}>
-                {msg.answer || "Procesando..."}
-              </div>
-            </div>
-          ))}
+    <div className="page-stack">
+      <div className="section-heading">
+        <div>
+          <Typography.Title level={4}>Asistente académico</Typography.Title>
+          <Typography.Text type="secondary">
+            Haz preguntas sobre la documentación institucional de la UBV.
+          </Typography.Text>
         </div>
-      )}
-
-      {!historyLoading && history && history.records.length > 0 && (
-        <div style={{ borderTop: "1px solid #e2e8f0", paddingTop: 16, marginTop: 16 }}>
-          <p style={{ fontSize: 12, color: "#64748b", marginBottom: 8 }}>Historial reciente:</p>
-          <p style={{ fontSize: 12, color: "#64748b" }}>
-            {history.records.length} mensajes en historial
-          </p>
+      </div>
+      <Card className="chat-card" bordered={false}>
+        <div aria-live="polite" className="chat-conversation">
+          {messages.length === 0 ? (
+            <Empty
+              description="Escribe una pregunta para iniciar la conversación"
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+            />
+          ) : (
+            messages.map((msg) => (
+              <article className="chat-exchange" key={msg.id}>
+                <div className="chat-question">
+                  <span className="chat-speaker">TÚ</span>
+                  <p>{msg.question}</p>
+                </div>
+                <div className="chat-answer">
+                  <span className="chat-speaker">ASISTENTE UBV</span>
+                  <p>{msg.answer || "Procesando..."}</p>
+                </div>
+              </article>
+            ))
+          )}
+          {historyLoading && (
+            <Typography.Text className="chat-history-status" type="secondary">
+              Cargando historial...
+            </Typography.Text>
+          )}
         </div>
-      )}
-
-      {historyLoading && <p>Cargando historial...</p>}
-
-      <Input
-        style={{ marginTop: 16, width: "100%" }}
-        placeholder="Escribe tu pregunta..."
-        value={question}
-        onChange={(e) => setQuestion(e.target.value)}
-      />
-      <Button
-        style={{ marginTop: 8 }}
-        type="primary"
-        onClick={handleSend}
-        disabled={!question.trim() || historyLoading}
-      >
-        Enviar
-      </Button>
+        <div className="chat-composer">
+          <Input.TextArea
+            autoSize={{ minRows: 2, maxRows: 5 }}
+            onChange={(event) => setQuestion(event.target.value)}
+            onPressEnter={(event) => {
+              if (!event.shiftKey) {
+                event.preventDefault();
+                void handleSend();
+              }
+            }}
+            placeholder="Escribe tu pregunta..."
+            value={question}
+          />
+          <Button
+            disabled={!question.trim()}
+            loading={isPending}
+            onClick={() => void handleSend()}
+            type="primary"
+          >
+            Enviar
+          </Button>
+        </div>
+        <Typography.Text className="chat-history-status" type="secondary">
+          {history?.records.length ?? 0} mensajes guardados · Enter para enviar, Shift+Enter para nueva línea
+        </Typography.Text>
+      </Card>
     </div>
   );
 };

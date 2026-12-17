@@ -1,16 +1,34 @@
+import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { PlusOutlined } from "@ant-design/icons";
+import { Button, Empty, Typography } from "antd";
 import { permissionsApi } from "../api";
 import type { Permission } from "../types";
 
 export const PermissionsPage = () => {
+  const navigate = useNavigate();
   const { data: permissions, isLoading } = useQuery({
     queryKey: ["permissions"],
     queryFn: () => permissionsApi.list(0, 50),
   });
 
   return (
-    <div style={{ padding: 24 }}>
-      <h2 style={{ marginBottom: 16 }}>Permisos</h2>
+    <div className="page-stack">
+      <div className="section-heading">
+        <div>
+          <Typography.Title level={4}>Permisos</Typography.Title>
+          <Typography.Text type="secondary">
+            Revisa las acciones disponibles para cada perfil.
+          </Typography.Text>
+        </div>
+        <Button
+          icon={<PlusOutlined />}
+          onClick={() => navigate("/permissions/create")}
+          type="primary"
+        >
+          Crear permiso
+        </Button>
+      </div>
 
       {isLoading ? (
         <p>Cargando permisos...</p>
@@ -40,7 +58,7 @@ export const PermissionsPage = () => {
           </table>
         </div>
       ) : (
-        <p style={{ color: "#64748b" }}>No se encontraron permisos.</p>
+        <Empty description="No hay permisos para mostrar" />
       )}
     </div>
   );
