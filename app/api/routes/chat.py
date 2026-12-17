@@ -49,7 +49,7 @@ async def submit_question(
     service = ChatService()
 
     try:
-        response = await service.process_chat(user_id, request)
+        response = await service.process_chat(user_id, request, project_id=user.project_id)
         return response
     except HTTPException:
         raise

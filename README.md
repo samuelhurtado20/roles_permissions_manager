@@ -162,10 +162,11 @@ openrouter/
 | `CHUNK_OVERLAP_TOKENS` | Overlap between consecutive chunks | 100 |
 | `EMBEDDING_BATCH_SIZE` | Texts per embedding batch request | 100 |
 
-Chat cache misses call OpenAI with `OPENAI_MODEL` and the system prompt in
-`app/core/system_prompt.py`. The chat does not yet retrieve document chunks,
-so the prompt receives no retrieved context; cache hits return a stored answer
-without calling OpenAI.
+On cache misses, chat combines pgvector similarity with Spanish full-text
+search, reranks candidates with `OPENAI_MODEL`, and sends relevant fragments
+from the user's project to OpenAI as context. Cache hits return stored answers
+without retrieval; existing cached answers may predate document ingestion.
+Users without a project receive no document context.
 
 ## Database Migrations
 

@@ -15,6 +15,7 @@ from app.core.config import settings
 from app.db.session import SessionLocal
 from app.models.chat import ChatRecord, SourceType
 from app.schemas.chat import ChatRequest, ChatResponse, ChatHistoryResponse, SourceType as SchemaSourceType
+from app.services.retrieval import format_context, retrieve_candidates
 
 logger = logging.getLogger("chat_service")
 
@@ -51,21 +52,19 @@ class ChatService:
         return float(np.dot(v1_norm, v2_norm))
 
     def check_cache(
-        self, user_id: int, query_embedding: list[float]
+        self, user_id: int, query_embedding: list[float], project_id: int | None = None
     ) -> Optional[ChatRecord]:
         """Check if there's a semantically matching record in the user's cache.
 
         Searches all stored chat records for the user using cosine similarity.
         Returns the record if similarity >= threshold, otherwise None.
         """
-        query_tuple = tuple(query_embedding)
-
         # Query using pgvector cosine distance - search all records for this user.
         # cosine_distance maps to the <=> operator; similarity = 1 - distance.
         result = (
             self.db.query(ChatRecord)
-            .filter(ChatRecord.user_id == user_id)
-            .order_by(ChatRecord.embedding.cosine_distance(query_tuple).asc())
+            .filter(ChatRecord.user_id == user_id, ChatRecord.project_id == project_id)
+            .order_by(ChatRecord.embedding.cosine_distance(query_embedding).asc())
             .first()
         )
 
@@ -88,10 +87,12 @@ class ChatService:
         embedding: list[float],
         source_type: SourceType,
         similarity_score: Optional[float] = None,
+        project_id: int | None = None,
     ) -> ChatRecord:
         """Store a new chat record in the database."""
         record = ChatRecord(
             user_id=user_id,
+            project_id=project_id,
             question=question,
             embedding=embedding,
             answer=answer,
@@ -129,7 +130,7 @@ class ChatService:
             time.sleep(0.05)
 
     async def process_chat(
-        self, user_id: int, request: ChatRequest
+        self, user_id: int, request: ChatRequest, project_id: int | None = None
     ) -> ChatResponse:
         """Process a chat request with semantic caching.
 
@@ -152,7 +153,7 @@ class ChatService:
             self.wait_for_lock_release(user_id)
             # After waiting, check cache again
             embedding = await client.generate_embedding(request.question)
-            cached_record = self.check_cache(user_id, embedding)
+            cached_record = self.check_cache(user_id, embedding, project_id)
             if cached_record:
                 return self._build_cache_hit_response(cached_record, user_id, time.time() - start_time)
             # If still no cache hit, proceed as this request needs to generate an answer
@@ -170,7 +171,7 @@ class ChatService:
             )
 
         # Check for cache hit
-        cached_record = self.check_cache(user_id, embedding)
+        cached_record = self.check_cache(user_id, embedding, project_id)
 
         if cached_record:
             # Release lock before returning if we acquired it
@@ -179,7 +180,16 @@ class ChatService:
 
         # Cache miss - route to OpenAI
         try:
-            answer = await client.generate_chat_completion(request.question)
+            candidates = (
+                retrieve_candidates(self.db, request.question, embedding, project_id)
+                if project_id is not None
+                else []
+            )
+            indices = await client.rerank_documents(
+                request.question, [chunk.content for chunk, _ in candidates]
+            )
+            context = format_context(candidates, indices)
+            answer = await client.generate_chat_completion(request.question, context=context)
         except RuntimeError as exc:
             logger.error("OpenAI API failed", exc_info=exc)
             self.release_lock(user_id)
@@ -196,6 +206,7 @@ class ChatService:
             embedding=embedding,
             source_type=SourceType.OPENAI_API,
             similarity_score=None,
+            project_id=project_id,
         )
 
         latency_ms = (time.time() - start_time) * 1000

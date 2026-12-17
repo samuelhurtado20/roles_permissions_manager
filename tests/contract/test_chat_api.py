@@ -47,17 +47,28 @@ class TestChatAPIContract:
             record.created_at = datetime.now(timezone.utc)
 
         db.refresh.side_effect = refresh_record
+        chunk = Mock(content="Artículo 3: requisito de prueba")
+        document = Mock(filename="reglamento.pdf", vigente=True)
+        chunk.metadata_json = {"page": 2, "articulo": "Artículo 3"}
+        received = {}
 
         class FakeOpenAIClient:
             async def generate_embedding(self, question):
                 return [0.1] * 1536
 
-            async def generate_chat_completion(self, question):
+            async def rerank_documents(self, question, passages):
+                received["passages"] = passages
+                return [0]
+
+            async def generate_chat_completion(self, question, max_tokens=1000, context=""):
+                received["context"] = context
                 return "Respuesta de prueba"
 
-        token = create_access_token({"sub": 1, "role": "admin"})
+        token = create_access_token({"sub": 1, "role": "admin", "project_id": 7})
+        retrieve = Mock(return_value=[(chunk, document)])
         with pytest.MonkeyPatch.context() as monkeypatch:
             monkeypatch.setattr(chat_module, "SessionLocal", lambda: db)
+            monkeypatch.setattr(chat_module, "retrieve_candidates", retrieve)
             monkeypatch.setattr(openai_module, "OpenAIClient", FakeOpenAIClient)
             monkeypatch.setattr(rate_limiter, "_requests", defaultdict(list))
             response = client.post(
@@ -71,6 +82,11 @@ class TestChatAPIContract:
         assert response.json()["source_type"] == "openai_api"
         db.add.assert_called_once()
         db.commit.assert_called_once()
+        assert db.add.call_args.args[0].project_id == 7
+        retrieve.assert_called_once_with(db, "Pregunta de prueba", [0.1] * 1536, 7)
+        assert received["passages"] == ["Artículo 3: requisito de prueba"]
+        assert 'documento="reglamento.pdf"' in received["context"]
+        assert "Artículo 3: requisito de prueba" in received["context"]
 
     def test_post_chat_returns_cache_source_on_hit(self, client):
         """Test: Semantically similar question returns cache source."""
