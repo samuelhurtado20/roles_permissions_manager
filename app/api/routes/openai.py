@@ -16,8 +16,8 @@ router = APIRouter(prefix="/openai", tags=["openai"])
 async def generate(
     request: PromptRequest,
     service=Depends(get_openai_service),
-    current_user: User = Depends(require_role("admin", "alumno")),
+    current_user: User = Depends(require_role("admin", "student")),
 ):
-    """Send a prompt to OpenAI and return the response. Admin and alumno only."""
+    """Send a prompt to OpenAI and return the response. Admin and student only."""
     response = await service.generate(request.prompt)
     return PromptResponse(response=response, model=service.client.api_key and "gpt-4o-mini")

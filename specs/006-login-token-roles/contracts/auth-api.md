@@ -98,7 +98,7 @@ The decoded JWT payload contains:
 | Claim | Type | Required | Description |
 |-------|------|----------|-------------|
 | sub | string | Yes | User ID (integer as string) |
-| role | string | Yes | User's role name (e.g., "ADMIN", "ALUMNO", "READER") |
+| role | string | Yes | User's role name (e.g., "ADMIN", "student", "READER") |
 | project_id | integer | No | Assigned project ID (nullable) |
 | permissions | string | Yes | Comma-separated permission names (e.g., "read:documents,write:metadata") |
 | email | string | Yes | User's email address |

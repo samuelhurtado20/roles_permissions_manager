@@ -11,7 +11,7 @@
 
 **Decision**: The JWT access token will include the following claims:
 - `sub`: user ID (integer, normalized to string per python-jose convention)
-- `role`: user's role name string (e.g., "ADMIN", "ALUMNO", "READER")
+- `role`: user's role name string (e.g., "ADMIN", "student", "READER")
 - `project_id`: assigned project identifier (integer, nullable)
 - `permissions`: comma-separated string of permission names associated with the user's role (e.g., "read:documents,write:metadata")
 - `email`: user's email address
@@ -76,7 +76,7 @@ Authorization in protected endpoints will use the `get_current_user` dependency 
 
 ## 4. Role Mapping: UserService role_id to JWT Token Role Claim
 
-**Decision**: The JWT token's `role` claim will be populated from the user's `Role` model `name` field (e.g., "ADMIN", "ALUMNO", "READER"). The `role_id` from the User model (foreign key to roles table) maps to the `Role.name` value through the existing `Role` relationship. The `get_current_user` dependency in `app/utils/auth.py` already demonstrates this pattern: it reads `payload.get("role", "STANDARD")` and creates a `Role(id=1, name=role_name, ...)` object.
+**Decision**: The JWT token's `role` claim will be populated from the user's `Role` model `name` field (e.g., "ADMIN", "student", "READER"). The `role_id` from the User model (foreign key to roles table) maps to the `Role.name` value through the existing `Role` relationship. The `get_current_user` dependency in `app/utils/auth.py` already demonstrates this pattern: it reads `payload.get("role", "STANDARD")` and creates a `Role(id=1, name=role_name, ...)` object.
 
 When a user is created via `UserService.create()`, the `role_id` is set on the User model, and the `Role` relationship is established. The JWT token will include `role: user.role.name` (the human-readable role name).
 

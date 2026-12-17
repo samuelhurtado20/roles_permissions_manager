@@ -2,7 +2,7 @@
 
 Feature: `005-default-user-roles-permissions` · Date: 2026-12-16 · Spec: [spec.md](../spec.md) · Data model: [data-model.md](../data-model.md)
 
-This contract documents the authorization matrix for existing API endpoints under the three roles (`admin`, `alumno`, `reader`) and the initialization behavior for the default admin user.
+This contract documents the authorization matrix for existing API endpoints under the three roles (`admin`, `student`, `reader`) and the initialization behavior for the default admin user.
 
 ## Authentication
 
@@ -16,7 +16,7 @@ This contract documents the authorization matrix for existing API endpoints unde
 | Role | Description | Default Permissions |
 |------|-------------|---------------------|
 | admin | Administrador completo | All CRUD on all resources + admin:all |
-| alumno | Estudiante con acceso limitado | Self-service user profile + read documents/chat |
+| student | Estudiante con acceso limitado | Self-service user profile + read documents/chat |
 | reader | Solo lectura | Read-only on all listable resources |
 
 ## Authorization Matrix
@@ -25,7 +25,7 @@ Existing endpoints and the required role for each operation:
 
 ### /users (tag: users)
 
-| Method | Path | admin | alumno | reader | No Auth |
+| Method | Path | admin | student | reader | No Auth |
 |--------|------|-------|--------|--------|---------|
 | POST | /users/ | 201 | 403 | 403 | 401 |
 | GET | /users/ | 200 | 200 (own) | 200 (list) | 401 |
@@ -33,11 +33,11 @@ Existing endpoints and the required role for each operation:
 | PUT | /users/{user_id} | 200 | 200 (own) | 403 | 401 |
 | DELETE | /users/{user_id} | 204 | 403 | 403 | 401 |
 
-Note: alumno can only create/update their own profile. The existing endpoint allows any user to create a user; RBAC enforcement must be added in the service layer (or a dedicated /auth/register endpoint for self-registration). The default implementation will restrict POST /users/ to admin only; alumno self-service is out of scope for this feature.
+Note: student can only create/update their own profile. The existing endpoint allows any user to create a user; RBAC enforcement must be added in the service layer (or a dedicated /auth/register endpoint for self-registration). The default implementation will restrict POST /users/ to admin only; student self-service is out of scope for this feature.
 
 ### /roles (tag: roles)
 
-| Method | Path | admin | alumno | reader | No Auth |
+| Method | Path | admin | student | reader | No Auth |
 |--------|------|-------|--------|--------|---------|
 | POST | /roles/ | 201 | 403 | 403 | 401 |
 | GET | /roles/ | 200 | 403 | 200 | 401 |
@@ -48,7 +48,7 @@ Note: alumno can only create/update their own profile. The existing endpoint all
 
 ### /permissions (tag: permissions)
 
-| Method | Path | admin | alumno | reader | No Auth |
+| Method | Path | admin | student | reader | No Auth |
 |--------|------|-------|--------|--------|---------|
 | POST | /permissions/ | 201 | 403 | 403 | 401 |
 | GET | /permissions/ | 200 | 403 | 200 | 401 |
@@ -59,39 +59,39 @@ Note: alumno can only create/update their own profile. The existing endpoint all
 
 ### /chat (tag: chat)
 
-| Method | Path | admin | alumno | reader | No Auth |
+| Method | Path | admin | student | reader | No Auth |
 |--------|------|-------|--------|--------|---------|
 | POST | /chat/ | 201 | 201 | 403 | 401 |
 | GET | /chat/history | 200 | 200 | 200 | 401 |
 | GET | /chat/history/{record_id} | 200 | 200 (own) | 403 | 401 |
 | DELETE | /chat/{record_id} | 204 | 403 | 403 | 401 |
 
-Note: alumno can create chat conversations and read their own history. reader can only read chat history (list).
+Note: student can create chat conversations and read their own history. reader can only read chat history (list).
 
 ### /documents (tag: documents)
 
-| Method | Path | admin | alumno | reader | No Auth |
+| Method | Path | admin | student | reader | No Auth |
 |--------|------|-------|--------|--------|---------|
 | POST | /documents/process | 200 | 403 | 403 | 401 |
 | GET | /documents/ | 200 | 200 | 200 | 401 |
 | DELETE | /documents/{document_id} | 204 | 403 | 403 | 401 |
 
-Note: alumno and reader can list documents; only admin can ingest or delete.
+Note: student and reader can list documents; only admin can ingest or delete.
 
 ### /openai (tag: openai)
 
-| Method | Path | admin | alumno | reader | No Auth |
+| Method | Path | admin | student | reader | No Auth |
 |--------|------|-------|--------|--------|---------|
 | POST | /openai/ | 200 | 200 | 403 | 401 |
 
-Note: alumno can use OpenAI completions; reader cannot.
+Note: student can use OpenAI completions; reader cannot.
 
 ## Default Admin User Initialization
 
 Trigger: FastAPI lifespan startup event (after database is available, before serving requests).
 
 Behavior: Idempotent seed of default data:
-1. Ensure roles exist: admin, alumno, reader (create if missing)
+1. Ensure roles exist: admin, student, reader (create if missing)
 2. Ensure permissions exist (21 permissions listed in data-model.md)
 3. Assign role-permission mappings per authorization matrix above
 4. Ensure default admin user exists by email (DEFAULT_ADMIN_EMAIL env var)

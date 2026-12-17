@@ -37,7 +37,7 @@ def get_user(
     user_id: int,
     current_user: User = Depends(get_current_user),
 ):
-    """Get a user by ID. Admin can view any; alumno/reader can view their own."""
+    """Get a user by ID. Admin can view any; student/reader can view their own."""
     service = UserService()
     target = service.get(user_id=user_id)
     if not target:
@@ -48,7 +48,7 @@ def get_user(
     # Admin can view any user; others can only view their own
     if current_user.role and current_user.role.name == "admin":
         return target
-    if current_user.id == target.id and current_user.role.name in ("alumno", "reader"):
+    if current_user.id == target.id and current_user.role.name in ("student", "reader"):
         return target
     raise HTTPException(
         status_code=status.HTTP_403_FORBIDDEN,
@@ -62,7 +62,7 @@ def update_user(
     user: UserCreate,
     current_user: User = Depends(get_current_user),
 ):
-    """Update a user. Admin can update any; alumno can update their own."""
+    """Update a user. Admin can update any; student can update their own."""
     service = UserService()
     target = service.get(user_id=user_id)
     if not target:
@@ -74,7 +74,7 @@ def update_user(
     if current_user.role and current_user.role.name == "admin":
         updated = service.update(user_id=user_id, user_data=user)
         return updated
-    if current_user.id == target.id and current_user.role.name in ("alumno", "reader"):
+    if current_user.id == target.id and current_user.role.name in ("student", "reader"):
         updated = service.update(user_id=user_id, user_data=user)
         return updated
     raise HTTPException(

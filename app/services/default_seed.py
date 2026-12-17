@@ -82,7 +82,7 @@ ADMIN_PERMISSIONS = [  # 21 permissions
     "admin:all",
 ]
 
-ALUMNO_PERMISSIONS = [  # 7 permissions
+student_PERMISSIONS = [  # 7 permissions
     "users:create",
     "users:read",
     "users:update",
@@ -121,7 +121,7 @@ def ensure_roles(db: Session) -> int:
     created = 0
     role_defs = [
         ("admin", "Administrador con acceso completo al sistema"),
-        ("alumno", "Estudiante con acceso a operaciones de matrícula y consulta"),
+        ("student", "Estudiante con acceso a operaciones de matrícula y consulta"),
         ("reader", "Solo lectura de documentos y listados"),
     ]
     for name, description in role_defs:
@@ -146,7 +146,7 @@ def ensure_role_permissions(db: Session) -> None:
 
     assignments = {
         "admin": ADMIN_PERMISSIONS,
-        "alumno": ALUMNO_PERMISSIONS,
+        "student": student_PERMISSIONS,
         "reader": READER_PERMISSIONS,
     }
 

@@ -66,13 +66,13 @@ description: "Task list template for feature implementation"
 
 ## Phase 4: User Story 2 - Roles del sistema (Priority: P1) 🚀 MVP
 
-**Goal**: El sistema define tres roles con permisos diferenciados: admin (administrador completo), alumno (estudiante con acceso limitado) y reader (lectura sola).
+**Goal**: El sistema define tres roles con permisos diferenciados: admin (administrador completo), student (estudiante con acceso limitado) y reader (lectura sola).
 
-**Independent Test**: Verificar que los tres roles `admin`, `alumno`, `reader` existen en la tabla roles, cada uno con una descripción distinta y estado activo.
+**Independent Test**: Verificar que los tres roles `admin`, `student`, `reader` existen en la tabla roles, cada uno con una descripción distinta y estado activo.
 
 ### Implementation for User Story 2
 
-- [X] T007 [US2] Create roles `admin`, `alumno`, `reader` (with descriptions) in `app/services/default_seed.py` (idempotent)
+- [X] T007 [US2] Create roles `admin`, `student`, `reader` (with descriptions) in `app/services/default_seed.py` (idempotent)
 - [X] T008 [US2] Assign the `admin` role all 21 permissions via `role_permissions` (per data-model.md)
 
 **Checkpoint**: At this point, User Story 2 should be fully functional and testable independently
@@ -83,12 +83,12 @@ description: "Task list template for feature implementation"
 
 **Goal**: Los permisos específicos se asignan a cada rol basándose en las funcionalidades existentes del sistema.
 
-**Independent Test**: Verificar que cada rol tiene exactamente sus permisos asignados (admin: 21, alumno: 7, reader: 5); operaciones fuera de los permisos autorizados reciben 403.
+**Independent Test**: Verificar que cada rol tiene exactamente sus permisos asignados (admin: 21, student: 7, reader: 5); operaciones fuera de los permisos autorizados reciben 403.
 
 ### Implementation for User Story 3
 
 - [X] T009 [US3] Create the 21 default permissions in `app/services/default_seed.py`: users:create, users:read, users:update, users:delete, roles:create, roles:read, roles:update, roles:delete, permissions:create, permissions:read, permissions:update, permissions:delete, documents:create, documents:read, documents:update, documents:delete, chat:create, chat:read, chat:update, chat:delete, admin:all
-- [X] T010 [US3] Assign alumno (7 permissions: users:create, users:read, users:update, documents:read, chat:create, chat:read, permissions:read) and reader (5 permissions: users:read, roles:read, permissions:read, documents:read, chat:read) via `role_permissions`
+- [X] T010 [US3] Assign student (7 permissions: users:create, users:read, users:update, documents:read, chat:create, chat:read, permissions:read) and reader (5 permissions: users:read, roles:read, permissions:read, documents:read, chat:read) via `role_permissions`
 
 **Checkpoint**: At this point, all user stories should now be independently functional
 

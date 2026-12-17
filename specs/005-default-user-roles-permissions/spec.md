@@ -6,7 +6,7 @@
 
 **Status**: Ready for Planning
 
-**Input**: User description: "create user por defecto, roles y permisos. el usuario debe ser samuelhurtado20@gmail.com samuel hurtado role admin. roles admin, alumno, reader, determina los roles basado en funcionalidades existentes"
+**Input**: User description: "create user por defecto, roles y permisos. el usuario debe ser samuelhurtado20@gmail.com samuel hurtado role admin. roles admin, student, reader, determina los roles basado en funcionalidades existentes"
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -30,19 +30,19 @@ Un usuario administrador se crea automáticamente con credenciales predeterminad
 
 ### User Story 2 - Roles del sistema (Priority: P1)
 
-El sistema define tres roles con permisos diferenciados: `admin` (administrador completo), `alumno` (estudiante con acceso limitado) y `reader` (lectura sola). Estos roles se basan en las funcionalidades existentes del sistema y determinan qué operaciones puede ejecutar cada usuario.
+El sistema define tres roles con permisos diferenciados: `admin` (administrador completo), `student` (estudiante con acceso limitado) y `reader` (lectura sola). Estos roles se basan en las funcionalidades existentes del sistema y determinan qué operaciones puede ejecutar cada usuario.
 
 **Why this priority**: Los roles son la base de control de acceso del sistema. Sin roles definidos, no es posible restringir ni autorizar ninguna operación del sistema.
 
-**Independent Test**: Verificar que los tres roles `admin`, `alumno`, `reader` existen en la tabla `roles` y tienen permisos distintos asignados mediante la tabla de asociación `role_permissions`.
+**Independent Test**: Verificar que los tres roles `admin`, `student`, `reader` existen en la tabla `roles` y tienen permisos distintos asignados mediante la tabla de asociación `role_permissions`.
 
 **Acceptance Scenarios**:
 
-1. **Given** un sistema sin roles predefinidos, **When** se cargan los roles por defecto, **Then** existen exactamente tres roles: `admin`, `alumno`, `reader`, cada uno con una descripción distinta y activos.
+1. **Given** un sistema sin roles predefinidos, **When** se cargan los roles por defecto, **Then** existen exactamente tres roles: `admin`, `student`, `reader`, cada uno con una descripción distinta y activos.
 
 2. **Given** el rol `admin`, **When** se listan sus permisos, **Then** tiene acceso total a todas las operaciones del sistema (CRUD de usuarios, roles, permisos, documentos, chat).
 
-3. **Given** el rol `alumno`, **When** se listan sus permisos, **Then** tiene acceso a operaciones de lectura y matrícula, pero no a eliminación ni configuración del sistema.
+3. **Given** el rol `student`, **When** se listan sus permisos, **Then** tiene acceso a operaciones de lectura y matrícula, pero no a eliminación ni configuración del sistema.
 
 4. **Given** el rol `reader`, **When** se listan sus permisos, **Then** tiene acceso solo a operaciones de consulta/lectura (listar usuarios, documentos, chat) sin capacidades de modificación.
 
@@ -60,11 +60,11 @@ Los permisos específicos se asignan a cada rol basándose en las funcionalidade
 
 1. **Given** el rol `admin`, **When** se intentan todas las operaciones CRUD, **Then** todas tienen éxito (200/201/204).
 
-2. **Given** el rol `alumno`, **When** se intenta crear un usuario o eliminar un documento, **Then** se recibe 403 Forbidden.
+2. **Given** el rol `student`, **When** se intenta crear un usuario o eliminar un documento, **Then** se recibe 403 Forbidden.
 
 3. **Given** el rol `reader`, **When** se intenta crear, actualizar o eliminar cualquier recurso, **Then** se recibe 403 Forbidden.
 
-4. **Given** cualquier rol (alumno, reader), **When** se consultan listados de datos, **Then** el acceso tiene éxito (200).
+4. **Given** cualquier rol (student, reader), **When** se consultan listados de datos, **Then** el acceso tiene éxito (200).
 
 ---
 
@@ -74,13 +74,13 @@ Los permisos específicos se asignan a cada rol basándose en las funcionalidade
 
 - **FR-001**: System MUST crear automáticamente un usuario administrador por defecto con email `samuelhurtado20@gmail.com`, nombre `samuel hurtado`, contraseña hasheada con bcrypt y rol `admin` al inicializar el sistema por primera vez, sin requerir configuración manual. La contraseña debe ser configurable mediante variable de entorno o archivo de configuración (no hardcodeada).
 
-- **FR-002**: System MUST definir tres roles en la base de datos al inicializar: `admin` (administrador con acceso completo), `alumno` (estudiante con acceso limitado a operaciones de matrícula y consulta) y `reader` (solo lectura de documentos y listados).
+- **FR-002**: System MUST definir tres roles en la base de datos al inicializar: `admin` (administrador con acceso completo), `student` (estudiante con acceso limitado a operaciones de matrícula y consulta) y `reader` (solo lectura de documentos y listados).
 
 - **FR-003**: System MUST asignar permisos a cada rol basándose en las funcionalidades existentes del sistema, utilizando la tabla de asociación `role_permissions` para establecer qué operaciones puede ejecutar cada rol.
 
 - **FR-004**: System MUST el rol `admin` tener permisos completos de CRUD sobre usuarios, roles, permisos, documentos y operaciones de chat, permitiendo creación, lectura, actualización y eliminación de todos los recursos.
 
-- **FR-005**: System MUST el rol `alumno` tener permisos de creación y lectura propia, lectura de documentos y listados, pero estar restringido de operaciones de eliminación y configuración del sistema (403 Forbidden en intentos no autorizados).
+- **FR-005**: System MUST el rol `student` tener permisos de creación y lectura propia, lectura de documentos y listados, pero estar restringido de operaciones de eliminación y configuración del sistema (403 Forbidden en intentos no autorizados).
 
 - **FR-006**: System MUST el rol `reader` tener permisos solo de lectura/consulta: listar usuarios, documentos y operaciones de chat, sin capacidades de creación, actualización o eliminación (403 Forbidden en intentos no autorizados).
 
@@ -96,7 +96,7 @@ Los permisos específicos se asignan a cada rol basándose en las funcionalidade
 
 - **User**: Usuario del sistema. Atributos: identificador único, email (único), nombre, contraseña hasheada con bcrypt, rol activo/inactivo, fecha de creación. Pertenece a exactamente un rol a través de `role_id`.
 
-- **Role**: Rol del sistema. Atributos: identificador único, nombre (único: `admin`, `alumno`, `reader`), descripción, activo/inactivo, fecha de creación. Tiene muchos permisos a través de la tabla `role_permissions` y muchos usuarios.
+- **Role**: Rol del sistema. Atributos: identificador único, nombre (único: `admin`, `student`, `reader`), descripción, activo/inactivo, fecha de creación. Tiene muchos permisos a través de la tabla `role_permissions` y muchos usuarios.
 
 - **Permission**: Permiso del sistema. Atributos: identificador único, nombre (descriptivo de la operación), categoría (users, roles, permissions, documents, chat, admin), activo/inactivo, fecha de creación. Pertenece a muchos roles a través de `role_permissions`.
 
@@ -110,17 +110,17 @@ Los permisos específicos se asignan a cada rol basándose en las funcionalidade
 
 - **SC-001**: Un sistema recién inicializado crea automáticamente el usuario `samuelhurtado20@gmail.com` con nombre `samuel hurtado`, rol `admin` y contraseña hasheada; este usuario puede autenticarse con su contraseña configurada inmediatamente después del inicio.
 
-- **SC-002**: Los tres roles del sistema (`admin`, `alumno`, `reader`) existen en la base de datos después de la inicialización, cada uno con al menos un permiso asignado y estado activo.
+- **SC-002**: Los tres roles del sistema (`admin`, `student`, `reader`) existen en la base de datos después de la inicialización, cada uno con al menos un permiso asignado y estado activo.
 
 - **SC-003**: El rol `admin` puede ejecutar todas las operaciones CRUD (create, read, update, delete) sobre usuarios, roles, permisos, documentos y chat sin restricciones.
 
-- **SC-004**: El rol `alumno` puede ejecutar operaciones de creación propia, lectura propia y listados, pero recibe 403 al intentar operaciones de eliminación o configuración del sistema.
+- **SC-004**: El rol `student` puede ejecutar operaciones de creación propia, lectura propia y listados, pero recibe 403 al intentar operaciones de eliminación o configuración del sistema.
 
 - **SC-005**: El rol `reader` puede ejecutar solo operaciones de consulta/lectura (listar recursos) y recibe 403 al intentar crear, actualizar o eliminar cualquier recurso.
 
 - **SC-006**: Cualquier intento de autenticación con credenciales incorrectas (email/contraseña que no coinciden con el usuario por defecto) recibe respuesta 401 Unauthorized sin efectos secundarios.
 
-- **SC-007**: El sistema rechaza autenticación para usuarios que no tengan rol `admin`, `alumno` o `reader` registrado, devolviendo 403 Forbidden.
+- **SC-007**: El sistema rechaza autenticación para usuarios que no tengan rol `admin`, `student` o `reader` registrado, devolviendo 403 Forbidden.
 
 ---
 
@@ -128,7 +128,7 @@ Los permisos específicos se asignan a cada rol basándose en las funcionalidade
 
 - **Contraseña bcrypt**: El sistema ya usa passlib con bcrypt para hashing de contraseñas en `app/services/user_service.py` (patrón existente), por lo que la contraseña del usuario por defecto se hasheará usando el mismo algoritmo. La contraseña no se hardcodea; se configura mediante variable de entorno o archivo `.env`.
 
-- **Roles determinados por funcionalidad**: Los permisos de los roles `alumno` y `reader` se determinan analizando los endpoints API existentes y sus controles de acceso, siguiendo el patrón de roles ya implementados en el sistema (sin introducir nuevas implementaciones).
+- **Roles determinados por funcionalidad**: Los permisos de los roles `student` y `reader` se determinan analizando los endpoints API existentes y sus controles de acceso, siguiendo el patrón de roles ya implementados en el sistema (sin introducir nuevas implementaciones).
 
 - **Usuario por defecto único**: Solo se crea un usuario administrador por defecto. Si el usuario ya existe (rehidratación), el sistema no lo vuelve a crear ni lanza error.
 
@@ -140,6 +140,6 @@ Los permisos específicos se asignan a cada rol basándose en las funcionalidade
 
 - **Tabla role_permissions existente**: La tabla de asociación many-to-many entre roles y permisos ya está definida en el modelo de base de datos (migración 0001 y siguientes).
 
-- **Roles admin, alumno, reader no existen previamente**: Se asume que al inicializar por primera vez no hay estos roles en la base de datos. Si ya existen, el sistema maneja el escenario sin duplicados (ver FR-002).
+- **Roles admin, student, reader no existen previamente**: Se asume que al inicializar por primera vez no hay estos roles en la base de datos. Si ya existen, el sistema maneja el escenario sin duplicados (ver FR-002).
 
 - **Patrón de autenticación JWT**: El sistema usa python-jose (JWT, HS256) para autenticación, tal como está documentado en la constitución. Los roles se incluyen en el token de acceso para autorización de endpoints.

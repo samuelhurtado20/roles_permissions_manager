@@ -25,10 +25,10 @@ async def submit_question(
 ):
     """Submit a new question for semantic caching.
 
-    Available to admin and alumno roles. Reader role receives 403.
+    Available to admin and student roles. Reader role receives 403.
     """
-    # Only admin and alumno can create chat conversations
-    if user.role is None or user.role.name not in ("admin", "alumno"):
+    # Only admin and student can create chat conversations
+    if user.role is None or user.role.name not in ("admin", "student"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only administrators and students can create chat conversations",
@@ -75,7 +75,7 @@ async def get_chat_history(
 ):
     """Get the authenticated user's chat history (paginated).
 
-    Available to all authenticated roles: Administrator, Student (Alumno), Guest, Auditor.
+    Available to all authenticated roles: Administrator, Student (student), Guest, Auditor.
     """
     user_id = user.id
 
@@ -86,9 +86,9 @@ async def get_chat_history(
 @router.get("/history/{record_id}", response_model=ChatResponse)
 def get_chat_record(
     record_id: UUID,
-    user: User = Depends(require_role("admin", "alumno")),
+    user: User = Depends(require_role("admin", "student")),
 ):
-    """Get a specific chat record. Admin and alumno only."""
+    """Get a specific chat record. Admin and student only."""
     service = ChatService(db)
     record = service.get_record(user.id, record_id)
     if not record:

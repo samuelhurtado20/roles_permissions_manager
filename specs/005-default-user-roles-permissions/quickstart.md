@@ -24,7 +24,7 @@ Guía de validación end-to-end. No incluye código de implementación: solo pre
    ```python
    from app.utils.auth import create_access_token
    admin  = create_access_token({"sub": 1, "role": "admin", "name": "Admin", "email": "admin@ubv.test"})
-   alumno = create_access_token({"sub": 2, "role": "alumno", "name": "Alumno", "email": "alumno@ubv.test"})
+   student = create_access_token({"sub": 2, "role": "student", "name": "student", "email": "student@ubv.test"})
    reader = create_access_token({"sub": 3, "role": "reader", "name": "Reader", "email": "reader@ubv.test"})
    ```
 
@@ -33,10 +33,10 @@ Guía de validación end-to-end. No incluye código de implementación: solo pre
 1. Ejecutar `alembic upgrade head` para crear tablas de usuarios, roles, permisos.
 2. Iniciar el servidor con las variables de entorno de DEFAULT_ADMIN_* configuradas.
 3. Verificar que al iniciar:
-   - La tabla `roles` contiene `admin`, `alumno`, `reader` (3 filas activas).
+   - La tabla `roles` contiene `admin`, `student`, `reader` (3 filas activas).
    - La tabla `permissions` contiene permisos para cada categoría (`users`, `roles`, `permissions`, `documents`, `chat`, `admin`).
    - La tabla `users` contiene el usuario con email de `DEFAULT_ADMIN_EMAIL` y rol `admin`.
-   - La tabla `role_permissions` contiene las asignaciones de permisos a cada rol (21 para admin, 7 para alumno, 5 para reader).
+   - La tabla `role_permissions` contiene las asignaciones de permisos a cada rol (21 para admin, 7 para student, 5 para reader).
    - La contraseña almacenada es un hash bcrypt (no texto plano).
 
 Esperado (spec US1/US2): el usuario por defecto puede autenticarse con su contraseña configurada; los tres roles existen y están activos.
@@ -63,9 +63,9 @@ Esperado (spec SC-001/SC-006): autenticación exitosa con credenciales correctas
 
 Esperado (spec SC-003): admin puede ejecutar todas las operaciones CRUD sin restricciones.
 
-## Scenario 4 — RBAC: alumno recibe 403 en operaciones restringidas
+## Scenario 4 — RBAC: student recibe 403 en operaciones restringidas
 
-1. Con token de rol `alumno`:
+1. Con token de rol `student`:
    - `POST /users/` → **403** (no puede crear usuarios del sistema)
    - `DELETE /users/{id}` → **403** (no puede eliminar usuarios)
    - `POST /roles/` → **403** (no puede crear roles)
@@ -75,7 +75,7 @@ Esperado (spec SC-003): admin puede ejecutar todas las operaciones CRUD sin rest
    - `GET /chat/history` → **200** (puede leer historial)
    - `GET /documents/` → **200** (puede listar documentos)
 
-Esperado (spec SC-004): alumno puede crear/leer propios recursos pero recibe 403 en eliminación y configuración del sistema.
+Esperado (spec SC-004): student puede crear/leer propios recursos pero recibe 403 en eliminación y configuración del sistema.
 
 ## Scenario 5 — RBAC: reader solo lectura
 

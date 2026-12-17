@@ -34,8 +34,8 @@ def require_admin(user: User) -> None:
 
 
 def require_admin_or_read(user: User) -> None:
-    """403 unless the authenticated user is ADMIN, ALUMNO, or READER."""
-    if user.role is None or user.role.name not in ("admin", "alumno", "reader"):
+    """403 unless the authenticated user is ADMIN, student, or READER."""
+    if user.role is None or user.role.name not in ("admin", "student", "reader"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only administrators, students, and readers can perform this operation",
@@ -78,7 +78,7 @@ def list_documents(
     limit: int = Query(default=20, le=100),
     offset: int = Query(default=0, ge=0),
 ):
-    """List registered documents (ADMIN, ALUMNO, READER), paginated."""
+    """List registered documents (ADMIN, student, READER), paginated."""
     require_admin_or_read(user)
     return DocumentIngestionService(db).list_documents(limit=limit, offset=offset)
 

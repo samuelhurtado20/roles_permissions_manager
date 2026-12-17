@@ -42,7 +42,7 @@
 | Field | Type | Constraints | Description |
 |-------|------|-------------|-------------|
 | id | Integer | PK, autoincrement, index | Unique identifier |
-| name | String(255) | UNIQUE, NOT NULL, index | Role name (`admin`, `alumno`, `reader`) |
+| name | String(255) | UNIQUE, NOT NULL, index | Role name (`admin`, `student`, `reader`) |
 | description | String(500) | NULLABLE | Human-readable description |
 | is_active | Boolean | DEFAULT true, NOT NULL | Role status |
 | created_at | DateTime(timezone) | DEFAULT now() | Record creation timestamp |
@@ -56,7 +56,7 @@
 - Name must be unique (DB constraint + service check)
 - Name must be 1-255 characters
 - Description max 500 characters
-- Three default roles: `admin`, `alumno`, `reader` (seeded at initialization)
+- Three default roles: `admin`, `student`, `reader` (seeded at initialization)
 
 ---
 
@@ -104,7 +104,7 @@
 | name | description | is_active |
 |------|-------------|-----------|
 | admin | Administrador con acceso completo al sistema | true |
-| alumno | Estudiante con acceso a operaciones de matrícula y consulta | true |
+| student | Estudiante con acceso a operaciones de matrícula y consulta | true |
 | reader | Solo lectura de documentos y listados | true |
 
 ### Permissions
@@ -142,7 +142,7 @@
 - chat:create, chat:read, chat:update, chat:delete
 - admin:all
 
-**alumno** (7 permissions):
+**student** (7 permissions):
 - users:create (own profile), users:read (own profile), users:update (own profile)
 - documents:read
 - chat:create, chat:read

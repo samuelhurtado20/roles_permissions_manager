@@ -44,7 +44,7 @@ Represents an access level with associated permissions.
 | Field | Type | Constraints | Description |
 |-------|------|-------------|-------------|
 | id | Integer | Primary Key, Auto-increment | Unique identifier |
-| name | String(50) | Unique, Not Null | Role name (e.g., "ADMIN", "ALUMNO", "READER") |
+| name | String(50) | Unique, Not Null | Role name (e.g., "ADMIN", "student", "READER") |
 | description | Text | Nullable | Human-readable description |
 
 **Relationships**:
@@ -53,7 +53,7 @@ Represents an access level with associated permissions.
 
 **Validation Rules** (from requirements FR-003):
 - Role name must be one of the system-defined roles
-- Default roles seeded by spec 005: "ADMIN", "ALUMNO", "READER"
+- Default roles seeded by spec 005: "ADMIN", "student", "READER"
 
 ---
 

@@ -27,19 +27,19 @@
 | Role | Permissions (by category) |
 |------|--------------------------|
 | `admin` | All CRUD operations on users, roles, permissions, documents, chat | Full access to all endpoints |
-| `alumno` | Create own user profile, read own data, list documents and chat | Read-only system data; no deletion/configuration |
+| `student` | Create own user profile, read own data, list documents and chat | Read-only system data; no deletion/configuration |
 | `reader` | List users, list documents, list chat records | Read-only only; no create/update/delete |
 
 **Rationale**:
 - The spec requires roles "determinados basado en funcionalidades existentes" (determined based on existing functionality).
 - Existing routes: `/users`, `/roles`, `/permissions`, `/chat`, `/documents` — each supports standard CRUD operations.
 - `admin`: Must be able to manage all resources (create users, roles, permissions; ingest/delete documents; full chat).
-- `alumno`: Institutional students need to read course materials and their own chat history, plus basic self-service (create own profile). They should not modify other users or system configuration.
+- `student`: Institutional students need to read course materials and their own chat history, plus basic self-service (create own profile). They should not modify other users or system configuration.
 - `reader`: Pure read-only access for auditors or advisors who need to consult data without modifying anything.
 
 **Alternatives considered**:
 - **Granular per-endpoint permissions**: Would require new permission names per endpoint (e.g., `users:create`, `users:read`, `documents:delete`). More flexible but adds complexity; existing `Permission` model supports category-based permissions, so we'll start with category-level mapping.
-- **Single "all-permissions" vs "no-permissions" roles**: Too coarse-grained; wouldn't support the distinction between `alumno` and `reader` that the spec explicitly requires.
+- **Single "all-permissions" vs "no-permissions" roles**: Too coarse-grained; wouldn't support the distinction between `student` and `reader` that the spec explicitly requires.
 
 ---
 
@@ -68,7 +68,7 @@
 
 **Decision**: The seed function checks for existing roles/users before creating them:
 
-1. Check if each role (`admin`, `alumno`, `reader`) exists by name → create if missing
+1. Check if each role (`admin`, `student`, `reader`) exists by name → create if missing
 2. Check if admin user exists by email → create if missing, assigning `admin` role
 3. Check if each permission exists by name → create if missing
 4. Assign role↔permission mappings via `role_permissions` association table
