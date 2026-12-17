@@ -9,6 +9,7 @@ from app.db.session import SessionLocal
 from app.models.project import Project
 from app.models.user import User
 from app.schemas.project import ProjectCreate, ProjectOut
+from app.schemas.user import UserOut
 from app.services.user_service import UserService
 
 
