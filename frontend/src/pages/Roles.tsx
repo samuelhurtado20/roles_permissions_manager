@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { useApi } from "../api";
+import { rolesApi } from "../api";
 import type { Role } from "../types";
 
 export const RolesPage = () => {
-  const { data: roles, isLoading } = useQuery(
-    ["roles"],
-    () => useApi.rolesApi.list(0, 50)
-  );
+  const { data: roles, isLoading } = useQuery({
+    queryKey: ["roles"],
+    queryFn: () => rolesApi.list(0, 50),
+  });
 
   return (
     <div style={{ padding: 24 }}>
@@ -14,7 +14,7 @@ export const RolesPage = () => {
 
       {isLoading ? (
         <p>Cargando roles...</p>
-      ) : roles?.length > 0 ? (
+      ) : roles && roles.length > 0 ? (
         <div style={{ border: "1px solid #e2e8f0", borderRadius: 8, padding: 16 }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>

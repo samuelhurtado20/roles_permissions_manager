@@ -106,20 +106,20 @@ export interface UserCreate {
 
 export interface RoleCreate {
   name: string;
-  description: string | null;
+  description?: string | null;
   is_active: boolean;
 }
 
 export interface PermissionCreate {
   name: string;
-  description: string | null;
+  description?: string | null;
   category: string;
   is_active: boolean;
 }
 
 export interface ProjectCreate {
   name: string;
-  description: string | null;
+  description?: string | null;
 }
 
 export interface ChatRequest {

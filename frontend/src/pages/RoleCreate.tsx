@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { useApi } from "../api";
+import { rolesApi } from "../api";
 import { message } from "antd";
 import { Form, Input, Button } from "antd";
 import { z } from "zod";
@@ -8,10 +8,9 @@ import type { RoleCreate } from "../types";
 
 export const RoleCreatePage = () => {
   const [form] = Form.useForm();
-  const { mutateAsync: createRole } = useMutation(
-    ["roles/create"],
-    (data: RoleCreate) => useApi.rolesApi.create(data)
-  );
+  const { mutateAsync: createRole } = useMutation({
+    mutationFn: (data: RoleCreate) => rolesApi.create(data),
+  });
 
   const onFinish = async (values: z.infer<typeof createRoleSchema>) => {
     try {

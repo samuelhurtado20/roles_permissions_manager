@@ -9,15 +9,14 @@ export const ChatPage = () => {
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<ChatResponse[]>([]);
 
-  const { data: history, isLoading: historyLoading } = useQuery(
-    ["chat/history", { skip: 0, limit: 20 }],
-    () => chatApi.history(0, 20)
-  );
+  const { data: history, isLoading: historyLoading } = useQuery({
+    queryKey: ["chat/history", { skip: 0, limit: 20 }],
+    queryFn: () => chatApi.history(0, 20),
+  });
 
-  const { mutateAsync: submitChat } = useMutation(
-    ["chat/submit"],
-    () => chatApi.submit({ question })
-  );
+  const { mutateAsync: submitChat } = useMutation({
+    mutationFn: () => chatApi.submit({ question }),
+  });
 
   const handleSend = async () => {
     if (!question.trim()) return;
@@ -73,7 +72,7 @@ export const ChatPage = () => {
         </div>
       )}
 
-      {!historyLoading && history?.records?.length > 0 && (
+      {!historyLoading && history && history.records.length > 0 && (
         <div style={{ borderTop: "1px solid #e2e8f0", paddingTop: 16, marginTop: 16 }}>
           <p style={{ fontSize: 12, color: "#64748b", marginBottom: 8 }}>Historial reciente:</p>
           <p style={{ fontSize: 12, color: "#64748b" }}>

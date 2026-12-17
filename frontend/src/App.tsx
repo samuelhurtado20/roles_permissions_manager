@@ -1,5 +1,5 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-import { Box } from "antd";
+import { Spin } from "antd";
 import { useAuth } from "./hooks/useAuth";
 import { LoginPage } from "./pages/Login";
 import { DashboardPage } from "./pages/Dashboard";
@@ -37,9 +37,9 @@ export default function App() {
 
   if (isLoading) {
     return (
-      <Box style={{ display: "flex", justifyContent: "center", padding: 50 }}>
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-      </Box>
+      <div style={{ display: "flex", justifyContent: "center", padding: 50 }}>
+        <Spin size="large" />
+      </div>
     );
   }
 

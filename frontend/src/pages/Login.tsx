@@ -1,13 +1,13 @@
-import { useState, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useAuth } from "../hooks/useAuth";
-import { Form, Input, Button, message } from "antd";
+import { Form, Input, Button, message, type InputRef } from "antd";
 import { loginSchema } from "../validation/schemas";
 import { z } from "zod";
 
 export const LoginPage = () => {
   const [form] = Form.useForm();
   const { login, user, isLoading } = useAuth();
-  const passwordRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<InputRef>(null);
 
   useEffect(() => {
     if (user) {
@@ -19,13 +19,10 @@ export const LoginPage = () => {
   const onFinish = async (values: z.infer<typeof loginSchema>) => {
     try {
       const validated = loginSchema.parse(values);
-      const result = await login(validated.email, validated.password);
-      if (!result.success) {
-        message.error(result.error || "Error de autenticación");
-        if (passwordRef.current) passwordRef.current.focus();
-      }
-    } catch (error: any) {
-      message.error(error.detail || "Error inesperado");
+      await login(validated.email, validated.password);
+    } catch (error: unknown) {
+      message.error(error instanceof Error ? error.message : "Error inesperado");
+      passwordRef.current?.focus();
     }
   };
 
@@ -36,15 +33,14 @@ export const LoginPage = () => {
       initialValues={{ email: "samuelhurtado20@gmail.com", password: "admin123" }}
       style={{ maxWidth: 400, margin: "0 auto", padding: 40 }}
     >
-      <Form.Item label="Correo Electrónico">
+      <Form.Item name="email" label="Correo Electrónico">
         <Input
-          ref={passwordRef}
           type="email"
           placeholder="correo@test.local"
           autoComplete="email"
         />
       </Form.Item>
-      <Form.Item label="Contraseña">
+      <Form.Item name="password" label="Contraseña">
         <Input
           ref={passwordRef}
           type="password"

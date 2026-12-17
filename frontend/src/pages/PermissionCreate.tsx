@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { useApi } from "../api";
+import { permissionsApi } from "../api";
 import { message } from "antd";
 import { Form, Input, Button } from "antd";
 import { z } from "zod";
@@ -8,10 +8,9 @@ import type { PermissionCreate } from "../types";
 
 export const PermissionCreatePage = () => {
   const [form] = Form.useForm();
-  const { mutateAsync: createPermission } = useMutation(
-    ["permissions/create"],
-    (data: PermissionCreate) => useApi.permissionsApi.create(data)
-  );
+  const { mutateAsync: createPermission } = useMutation({
+    mutationFn: (data: PermissionCreate) => permissionsApi.create(data),
+  });
 
   const onFinish = async (values: z.infer<typeof createPermissionSchema>) => {
     try {

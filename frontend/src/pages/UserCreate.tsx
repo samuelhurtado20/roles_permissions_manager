@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { useApi } from "../api";
+import { usersApi } from "../api";
 import { message } from "antd";
 import { Form, Input, Button } from "antd";
 import { z } from "zod";
@@ -8,10 +8,9 @@ import type { UserCreate } from "../types";
 
 export const UserCreatePage = () => {
   const [form] = Form.useForm();
-  const { mutateAsync: createUser } = useMutation(
-    ["users/create"],
-    (data: UserCreate) => useApi.usersApi.create(data)
-  );
+  const { mutateAsync: createUser } = useMutation({
+    mutationFn: (data: UserCreate) => usersApi.create(data),
+  });
 
   const onFinish = async (values: z.infer<typeof createUserSchema>) => {
     try {

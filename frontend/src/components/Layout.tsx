@@ -34,7 +34,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
           <RoleBadge role={role} />
           <span style={{ color: "#64748b", fontSize: 14 }}>{role}</span>
         </div>
-      </AntLayout>
+      </AntLayout.Header>
       <AntLayout>
         <Menu
           mode="inline"

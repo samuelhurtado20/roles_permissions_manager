@@ -1,21 +1,20 @@
 import { useMutation } from "@tanstack/react-query";
-import { useApi } from "../api";
+import { projectsApi } from "../api";
 import { message } from "antd";
 import { Form, Input, Button } from "antd";
 import { z } from "zod";
-import { projectSchema } from "../validation/schemas";
+import { createProjectSchema } from "../validation/schemas";
 import type { ProjectCreate } from "../types";
 
 export const ProjectCreatePage = () => {
   const [form] = Form.useForm();
-  const { mutateAsync: createProject } = useMutation(
-    ["projects/create"],
-    (data: ProjectCreate) => useApi.projectsApi.create(data)
-  );
+  const { mutateAsync: createProject } = useMutation({
+    mutationFn: (data: ProjectCreate) => projectsApi.create(data),
+  });
 
-  const onFinish = async (values: z.infer<typeof projectSchema>) => {
+  const onFinish = async (values: z.infer<typeof createProjectSchema>) => {
     try {
-      const validated = projectSchema.parse(values);
+      const validated = createProjectSchema.parse(values);
       await createProject(validated);
       message.success("Proyecto creado correctamente");
     } catch (error: any) {

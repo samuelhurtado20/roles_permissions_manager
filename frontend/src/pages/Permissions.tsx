@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { useApi } from "../api";
+import { permissionsApi } from "../api";
 import type { Permission } from "../types";
 
 export const PermissionsPage = () => {
-  const { data: permissions, isLoading } = useQuery(
-    ["permissions"],
-    () => useApi.permissionsApi.list(0, 50)
-  );
+  const { data: permissions, isLoading } = useQuery({
+    queryKey: ["permissions"],
+    queryFn: () => permissionsApi.list(0, 50),
+  });
 
   return (
     <div style={{ padding: 24 }}>
@@ -14,7 +14,7 @@ export const PermissionsPage = () => {
 
       {isLoading ? (
         <p>Cargando permisos...</p>
-      ) : permissions?.length > 0 ? (
+      ) : permissions && permissions.length > 0 ? (
         <div style={{ border: "1px solid #e2e8f0", borderRadius: 8, padding: 16 }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>

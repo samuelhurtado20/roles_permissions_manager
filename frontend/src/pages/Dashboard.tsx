@@ -2,17 +2,16 @@ import { useQuery } from "@tanstack/react-query";
 import { documentsApi, rolesApi } from "../api";
 import { message } from "antd";
 import { Table, Button } from "antd";
-import type { Document } from "../types";
 
 export const DashboardPage = () => {
-  const { data: documents, isLoading: docsLoading } = useQuery(
-    ["documents", { skip: 0, limit: 5 }],
-    () => documentsApi.list(0, 5)
-  );
-  const { data: roles, isLoading: rolesLoading } = useQuery(
-    ["roles"],
-    () => rolesApi.list(0, 20)
-  );
+  const { data: documents, isLoading: docsLoading } = useQuery({
+    queryKey: ["documents", { skip: 0, limit: 5 }],
+    queryFn: () => documentsApi.list(0, 5),
+  });
+  const { data: roles, isLoading: rolesLoading } = useQuery({
+    queryKey: ["roles"],
+    queryFn: () => rolesApi.list(0, 20),
+  });
 
   const handleProcess = async () => {
     try {
@@ -31,7 +30,7 @@ export const DashboardPage = () => {
         <h3>Documentos Registrados</h3>
         {docsLoading ? (
           <p>Cargando...</p>
-        ) : documents?.records?.length > 0 ? (
+        ) : documents && documents.records.length > 0 ? (
           <Table
             dataSource={documents.records}
             columns={[
@@ -51,8 +50,8 @@ export const DashboardPage = () => {
         <h3>Roles Registrados</h3>
         {rolesLoading ? (
           <p>Cargando...</p>
-        ) : roles?.length > 0 ? (
-          <p>{roles?.length} roles registrados</p>
+        ) : roles && roles.length > 0 ? (
+          <p>{roles.length} roles registrados</p>
         ) : (
           <p>No hay roles registrados.</p>
         )}

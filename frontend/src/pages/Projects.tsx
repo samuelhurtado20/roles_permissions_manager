@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { useApi } from "../api";
+import { projectsApi } from "../api";
 import type { Project } from "../types";
 
 export const ProjectsPage = () => {
-  const { data: projects, isLoading } = useQuery(
-    ["projects"],
-    () => useApi.projectsApi.list()
-  );
+  const { data: projects, isLoading } = useQuery({
+    queryKey: ["projects"],
+    queryFn: projectsApi.list,
+  });
 
   return (
     <div style={{ padding: 24 }}>
@@ -14,7 +14,7 @@ export const ProjectsPage = () => {
 
       {isLoading ? (
         <p>Cargando proyectos...</p>
-      ) : projects?.length > 0 ? (
+      ) : projects && projects.length > 0 ? (
         <div style={{ border: "1px solid #e2e8f0", borderRadius: 8, padding: 16 }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>

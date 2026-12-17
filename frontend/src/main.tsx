@@ -12,7 +12,7 @@ const queryClient = new QueryClient({
       refetchOnWindowFocus: false,
     },
   },
-};
+})
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -22,4 +22,4 @@ createRoot(document.getElementById("root")!).render(
       </BrowserRouter>
     </QueryClientProvider>
   </StrictMode>
-);
+)

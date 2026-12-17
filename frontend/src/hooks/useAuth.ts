@@ -2,26 +2,27 @@ import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { authApi } from "../api/auth";
-import { saveAuth, getStoredToken } from "../utils/auth";
+import { saveAuth, getStoredRole, getStoredToken, getStoredUser } from "../utils/auth";
 import type { RoleName, User } from "../types";
 
 export const useAuth = () => {
   const [user, setUser] = useState<User | null>(null);
   const [role, setRole] = useState<RoleName | null>(null);
   const [token, setToken] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
     const storedToken = getStoredToken();
-    if (storedToken) {
-      // In a real app, decode token to get user/role
-      const stored = JSON.parse(localStorage.getItem("auth_token") || "{}");
-      if (stored.role) {
-        setUser(stored.user || null);
-        setRole(stored.role as RoleName);
-        setToken(stored.token || storedToken);
-      }
+    const storedRole = getStoredRole();
+
+    if (storedToken && storedRole) {
+      setUser(getStoredUser());
+      setRole(storedRole);
+      setToken(storedToken);
     }
+
+    setIsLoading(false);
   }, []);
 
   const login = async (email: string, password: string) => {
@@ -45,5 +46,5 @@ export const useAuth = () => {
     navigate("/login");
   }, [navigate]);
 
-  return { user, role, token, login, logout, isAuthenticated: !!token };
+  return { user, role, token, login, logout, isAuthenticated: !!token, isLoading };
 };

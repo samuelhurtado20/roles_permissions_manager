@@ -1,4 +1,4 @@
-import { Nav } from "antd";
+import { Menu } from "antd";
 import {
   DatabaseOutlined,
   HomeOutlined,
@@ -6,7 +6,6 @@ import {
   UserOutlined,
   TeamOutlined,
   SafetyCertificateOutlined,
-  FileTextOutlined,
   ProjectOutlined,
   RobotOutlined,
 } from "@ant-design/icons";
@@ -30,24 +29,17 @@ export const Sidebar = ({ activePath, onNavigate, role }: SidebarProps) => {
   ];
 
   return (
-    <Nav
-      onClick={(info) => {
-        const item = items.find((i) => i.path === info.key);
-        if (item) {
-          if (item.roles && (!role || !item.roles.includes(role))) return;
-          onNavigate(item.path);
-        }
-      }}
-      activeKey={activePath}
-    >
-      {items
+    <Menu
+      mode="inline"
+      selectedKeys={[activePath]}
+      onClick={({ key }) => onNavigate(key)}
+      items={items
         .filter((item) => !item.roles || (role && item.roles.includes(role)))
-        .map((item) => (
-          <Nav.Item key={item.path} itemKey={item.path}>
-            {item.icon}
-            <span className="ms-2">{item.label}</span>
-          </Nav.Item>
-        ))}
-    </Nav>
+        .map((item) => ({
+          key: item.path,
+          icon: item.icon,
+          label: item.label,
+        }))}
+    />
   );
 };

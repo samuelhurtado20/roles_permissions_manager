@@ -1,25 +1,19 @@
-import { useQuery } from "@tanstack/react-query";
-import { useApi } from "../api";
+import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { openaiApi } from "../api";
 import { useAuth } from "../hooks/useAuth";
 import { message } from "antd";
 import { Input, Button } from "antd";
-import type { PromptRequest, PromptResponse } from "../types";
+import type { PromptResponse } from "../types";
 
 export const OpenAIPage = () => {
   const { user } = useAuth();
   const [prompt, setPrompt] = useState("");
-  const { data: response, isLoading } = useQuery(
-    ["openai/generate"],
-    () => useApi.openaiApi.generate({ prompt: "" }),
-    {
-      enabled: false, // Manual trigger
-    }
-  );
+  const [response, setResponse] = useState<PromptResponse | null>(null);
 
-  const { mutateAsync: generate } = useMutation(
-    ["openai/generate"],
-    () => useApi.openaiApi.generate({ prompt })
-  );
+  const { mutateAsync: generate, isPending } = useMutation({
+    mutationFn: (value: string) => openaiApi.generate({ prompt: value }),
+  });
 
   const handleGenerate = async () => {
     if (!prompt.trim()) {
@@ -28,10 +22,10 @@ export const OpenAIPage = () => {
     }
 
     try {
-      const result = await generate();
+      const result = await generate(prompt);
+      setResponse(result);
       setPrompt("");
       message.success("Respuesta generada");
-      // In a real app, display the response
     } catch (error: any) {
       message.error(error.detail || "Error al generar respuesta");
     }
@@ -54,8 +48,8 @@ export const OpenAIPage = () => {
           onChange={(e) => setPrompt(e.target.value)}
           style={{ width: "100%" }}
         />
-        <Button type="primary" onClick={handleGenerate} disabled={isLoading}>
-          {isLoading ? "Generando..." : "Generar"}
+        <Button type="primary" onClick={handleGenerate} loading={isPending}>
+          {isPending ? "Generando..." : "Generar"}
         </Button>
       </div>
 

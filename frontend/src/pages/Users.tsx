@@ -1,14 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { useApi } from "../api";
+import { usersApi } from "../api";
 import { message } from "antd";
 import { Input, Button, Space, Modal } from "antd";
 import type { User, UserCreate } from "../types";
 
 export const UsersPage = () => {
-  const { data: users, isLoading } = useQuery(
-    ["users"],
-    () => useApi.usersApi.list(0, 50)
-  );
+  const { data: users, isLoading } = useQuery({
+    queryKey: ["users"],
+    queryFn: () => usersApi.list(0, 50),
+  });
 
   return (
     <div style={{ padding: 24 }}>
@@ -16,7 +16,7 @@ export const UsersPage = () => {
 
       {isLoading ? (
         <p>Cargando usuarios...</p>
-      ) : users?.length > 0 ? (
+      ) : users && users.length > 0 ? (
         <div style={{ border: "1px solid #e2e8f0", borderRadius: 8, padding: 16 }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>

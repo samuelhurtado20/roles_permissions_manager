@@ -7,14 +7,13 @@ import type { Document } from "../types";
 
 export const DocumentsPage = () => {
   const [query, setQuery] = useState("");
-  const { data: documents, isLoading } = useQuery(
-    ["documents", query],
-    () => documentsApi.list(0, 50)
-  );
-  const { mutateAsync: processDocs } = useMutation(
-    ["documents/process"],
-    () => documentsApi.process()
-  );
+  const { data: documents, isLoading } = useQuery({
+    queryKey: ["documents"],
+    queryFn: () => documentsApi.list(0, 50),
+  });
+  const { mutateAsync: processDocs } = useMutation({
+    mutationFn: documentsApi.process,
+  });
 
   const handleProcess = async () => {
     try {
