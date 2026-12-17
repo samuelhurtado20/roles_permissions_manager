@@ -2,6 +2,9 @@
 .gitignore
 .venv
 venv
+frontend/node_modules
+frontend/dist
+frontend/.vite
 __pycache__
 *.py[cod]
 .env

@@ -1,7 +1,7 @@
 import type { ApiError } from "../types";
 import { getStoredToken } from "../utils/auth";
 
-const API_BASE_URL = "https://q8ld4f38-8000.use2.devtunnels.ms";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 
 export class ApiErrorResponse extends Error {
   status: number;
