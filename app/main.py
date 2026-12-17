@@ -13,6 +13,7 @@ from app.api.routes.documents import router as documents_router
 from app.utils.errors import ErrorHandlingMiddleware
 from app.utils.metrics import MetricsMiddleware
 from app.services.default_seed import seed_default_data
+from app.api.routes.auth import router as auth_router
 
 
 @asynccontextmanager
@@ -52,6 +53,7 @@ def create_app() -> FastAPI:
     app.include_router(permissions_router)
     app.include_router(chat_router)
     app.include_router(documents_router)
+    app.include_router(auth_router)
 
     @app.get("/")
     async def root():
