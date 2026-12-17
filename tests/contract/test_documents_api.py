@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 from app.core.config import settings
 from app.db.session import get_db
 from app.models.document import UbvDocument, UbvDocumentChunk
+from app.models.project import Project
 from app.utils.auth import create_access_token
 import app.services.documents as documents_module
 
@@ -35,7 +36,13 @@ REGLAMENTO = (
 
 def _token(role: str, sub: int = 1) -> str:
     return create_access_token(
-        {"sub": sub, "role": role, "name": "Test", "email": f"{role.lower()}@test.local"}
+        {
+            "sub": sub,
+            "role": role.lower(),
+            "name": "Test",
+            "email": f"{role.lower()}@test.local",
+            "project_id": 1,
+        }
     )
 
 
@@ -49,6 +56,8 @@ def docs_env(test_db_session, tmp_path, monkeypatch):
     raw = tmp_path / "raw"
     processed = tmp_path / "processed"
     raw.mkdir()
+    test_db_session.add(Project(id=1, name="Test Project"))
+    test_db_session.commit()
     monkeypatch.setattr(settings, "UBV_DOCS_RAW_DIR", str(raw))
     monkeypatch.setattr(settings, "UBV_DOCS_PROCESSED_DIR", str(processed))
 
@@ -74,7 +83,7 @@ def _seed_document(client, raw, name="reglamento.txt", content=REGLAMENTO):
 
 
 class TestProcessEndpoint:
-    def test_admin_processes_new_document(self, docs_env):
+    def test_admin_processes_new_document(self, docs_env, test_db_session):
         client, raw, processed, fake = docs_env
         (raw / "reglamento.txt").write_text(REGLAMENTO, encoding="utf-8")
 
@@ -91,6 +100,21 @@ class TestProcessEndpoint:
         assert (processed / "reglamento.txt").exists()
         assert not (raw / "reglamento.txt").exists()
         assert fake.calls == 1
+        assert test_db_session.query(UbvDocument).one().project_id == 1
+
+    def test_admin_without_project_cannot_process_documents(self, docs_env):
+        client, _, _, _ = docs_env
+        token = create_access_token(
+            {"sub": 1, "role": "admin", "name": "Test", "project_id": None}
+        )
+
+        response = client.post(
+            "/documents/process",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+        assert response.status_code == 403
+        assert response.json()["detail"] == "El usuario autenticado no tiene un proyecto asignado"
 
     def test_empty_raw_dir_returns_zero_summary(self, docs_env):
         client, _, _, _ = docs_env

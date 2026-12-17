@@ -10,6 +10,7 @@ import pytest
 
 from app.core.config import settings
 from app.models.document import DocType, DocumentStatus, NivelEgreso, UbvDocument, UbvDocumentChunk
+from app.models.project import Project
 from app.services.documents import (
     BatchInProgressError,
     DocumentIngestionService,
@@ -157,8 +158,15 @@ class TestProcessBatchHappyPath:
     async def test_new_txt_is_ingested_and_moved(self, test_db_session, docs_dirs):
         raw, processed = docs_dirs
         _write(raw / "REGLAMENTO PRUEBA.txt", _reglamento_text("versión uno"))
+        project = Project(name="Test Project")
+        test_db_session.add(project)
+        test_db_session.commit()
         fake = FakeEmbeddingsClient()
-        service = DocumentIngestionService(test_db_session, openai_client=fake)
+        service = DocumentIngestionService(
+            test_db_session,
+            openai_client=fake,
+            project_id=project.id,
+        )
 
         summary = await service.process_batch()
 
@@ -172,6 +180,7 @@ class TestProcessBatchHappyPath:
 
         document = test_db_session.query(UbvDocument).one()
         assert document.status == DocumentStatus.PROCESSED
+        assert document.project_id == project.id
         assert document.doc_type == DocType.REGLAMENTO
         assert document.total_chunks == detail.chunks_created
         chunks = test_db_session.query(UbvDocumentChunk).filter_by(document_id=document.id).all()

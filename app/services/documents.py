@@ -18,6 +18,7 @@ import unicodedata
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
+from typing import Protocol
 
 from sqlalchemy.orm import Session
 
@@ -42,6 +43,12 @@ from app.services.openai_client import OpenAIClient
 logger = logging.getLogger("document_service")
 
 SUPPORTED_EXTENSIONS = {".pdf", ".md", ".txt"}
+
+
+class EmbeddingsClient(Protocol):
+    async def generate_embeddings_batch(self, texts: list[str]) -> list[list[float]]:
+        ...
+
 
 # Module-level singleton lock serializing whole batches (same pattern as
 # the rate limiter in app/utils/rate_limit.py). Route handlers build a
@@ -142,13 +149,10 @@ def extract_pages(path: Path) -> list[tuple[int, str]]:
     """Extract 1-based (page, text) pairs from a supported document file."""
     suffix = path.suffix.lower()
     if suffix == ".pdf":
-        try:
-            import fitz  # PyMuPDF (provided by the `pymupdf` package)
-        except ImportError:  # pragma: no cover - newer pymupdf naming
-            import pymupdf as fitz
+        import pymupdf
 
         pages: list[tuple[int, str]] = []
-        with fitz.open(path) as document:
+        with pymupdf.open(path) as document:
             for page_number, page in enumerate(document, start=1):
                 pages.append((page_number, page.get_text()))
         return pages
@@ -377,13 +381,19 @@ class DocumentIngestionService:
     managed internally like in UserService.
     """
 
-    def __init__(self):
-        # Create a new database session when service is instantiated
-        self.db: Session = SessionLocal()
+    def __init__(
+        self,
+        db: Session | None = None,
+        openai_client: EmbeddingsClient | None = None,
+        project_id: int | None = None,
+    ):
+        self._owns_db = db is None
+        self.db: Session = db if db is not None else SessionLocal()
+        self._openai_client = openai_client
+        self.project_id = project_id
 
     def __del__(self):
-        # Ensure the session is closed when service is destroyed
-        if hasattr(self, 'db'):
+        if self._owns_db and hasattr(self, "db"):
             self.db.close()
 
     @property
@@ -489,6 +499,7 @@ class DocumentIngestionService:
                 total_chunks=len(chunks),
                 status=DocumentStatus.PROCESSED.value,
                 error_message=None,
+                project_id=self.project_id,
             )
             self.db.add(document)
             self.db.flush()
@@ -561,6 +572,7 @@ class DocumentIngestionService:
                     total_chunks=0,
                     status=DocumentStatus.FAILED.value,
                     error_message=error_message,
+                    project_id=self.project_id,
                 )
             )
             self.db.commit()

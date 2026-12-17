@@ -8,7 +8,9 @@ guards following the exact pattern of ``DELETE /chat/{record_id}``
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy.orm import Session
 
+from app.db.session import get_db
 from app.models.user import User
 from app.schemas.document import BatchProcessResponse, DocumentListResponse
 from app.services.documents import (
@@ -43,11 +45,17 @@ def require_admin_or_read(user: User) -> None:
 @router.post("/process", response_model=BatchProcessResponse)
 async def process_documents(
     user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
     """Ingest every new document in the raw dir (ADMIN only)."""
     require_admin(user)
+    if user.project_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="El usuario autenticado no tiene un proyecto asignado",
+        )
 
-    service = DocumentIngestionService()
+    service = DocumentIngestionService(db=db, project_id=user.project_id)
     try:
         return await service.process_batch()
     except BatchInProgressError:
