@@ -415,6 +415,129 @@ a {
   font-size: 12px;
 }
 
+.form-page-intro .ant-typography {
+  margin: 0;
+}
+
+.form-page-intro .ant-typography-secondary {
+  font-size: 12px;
+}
+
+.form-card.ant-card {
+  max-width: 760px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(23, 42, 75, 0.025);
+}
+
+.form-card .ant-card-body {
+  padding: 26px;
+}
+
+.form-card .ant-form {
+  max-width: 560px;
+}
+
+.document-toolbar {
+  max-width: 420px;
+}
+
+.chat-card.ant-card,
+.answer-card.ant-card {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(23, 42, 75, 0.025);
+}
+
+.chat-card .ant-card-body {
+  display: grid;
+  gap: 18px;
+}
+
+.chat-conversation {
+  display: grid;
+  min-height: 250px;
+  max-height: min(52vh, 560px);
+  align-content: start;
+  gap: 14px;
+  overflow: auto;
+  padding: 8px 4px;
+}
+
+.chat-exchange {
+  display: grid;
+  gap: 10px;
+}
+
+.chat-question,
+.chat-answer {
+  width: fit-content;
+  max-width: min(82%, 760px);
+  padding: 12px 15px;
+  border-radius: 12px;
+}
+
+.chat-question {
+  justify-self: end;
+  background: #eef4ff;
+}
+
+.chat-answer {
+  justify-self: start;
+  background: #f5f7fa;
+}
+
+.chat-question p,
+.chat-answer p {
+  margin: 5px 0 0;
+  color: #29364b;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.chat-speaker {
+  color: #78859b;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+}
+
+.chat-history-status {
+  color: #8c97a8;
+  font-size: 11px;
+}
+
+.chat-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.chat-composer .ant-input {
+  resize: vertical;
+}
+
+.openai-composer {
+  display: grid;
+  gap: 13px;
+}
+
+.openai-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.openai-actions .ant-typography {
+  font-size: 11px;
+}
+
 .table-card .ant-card-body {
   padding: 8px 18px;
 }
@@ -481,10 +604,6 @@ a {
   min-height: 100vh;
   place-items: center;
   background: var(--page);
-}
-
-.sidebar-backdrop {
-  display: none;
 }
 
 .login-page {
@@ -663,7 +782,20 @@ a {
     justify-content: space-between;
   }
 
+  .chat-composer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .chat-composer .ant-btn {
+    align-self: flex-end;
+  }
+
   .login-card .ant-card-body {
     padding: 28px 22px;
+  }
+
+  .form-card .ant-card-body {
+    padding: 18px;
   }
 }

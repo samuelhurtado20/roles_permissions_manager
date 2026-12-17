@@ -32,7 +32,7 @@ export const RoleCreatePage = () => {
           Define un perfil para organizar los permisos del sistema.
         </Typography.Text>
       </div>
-      <Card className="form-card" bordered={false}>
+      <Card className="form-card" variant="borderless">
       <Form
         form={form}
         initialValues={{ is_active: true }}

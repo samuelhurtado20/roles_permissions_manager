@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { documentsApi } from "../api";
-import { Button, Card, Empty, Input, message, Space, Typography } from "antd";
+import { Button, Card, Empty, Input, message, Typography } from "antd";
 import { DeleteOutlined, FileAddOutlined } from "@ant-design/icons";
 import type { Document } from "../types";
 
@@ -69,7 +69,7 @@ export const DocumentsPage = () => {
       {isLoading ? (
         <p>Cargando documentos...</p>
       ) : filteredRecords.length > 0 ? (
-        <Card className="table-card" bordered={false}>
+        <Card className="table-card" variant="borderless">
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
               <tr style={{ borderBottom: "1px solid #e2e8f0", textAlign: "left" }}>
@@ -106,7 +106,7 @@ export const DocumentsPage = () => {
           </table>
         </Card>
       ) : (
-        <Card className="table-card" bordered={false}>
+        <Card className="table-card" variant="borderless">
           <Empty description="No se encontraron documentos" />
         </Card>
       )}

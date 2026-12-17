@@ -58,7 +58,7 @@ export const DashboardPage = () => {
 
       <Row gutter={[16, 16]}>
         <Col xs={24} sm={12} xl={8}>
-          <Card className="stat-card" bordered={false}>
+          <Card className="stat-card" variant="borderless">
             <Statistic
               loading={docsLoading}
               title="Documentos disponibles"
@@ -69,7 +69,7 @@ export const DashboardPage = () => {
           </Card>
         </Col>
         <Col xs={24} sm={12} xl={8}>
-          <Card className="stat-card" bordered={false}>
+          <Card className="stat-card" variant="borderless">
             <Statistic
               loading={rolesLoading}
               title="Roles del sistema"
@@ -80,7 +80,7 @@ export const DashboardPage = () => {
           </Card>
         </Col>
         <Col xs={24} sm={24} xl={8}>
-          <Card className="stat-card stat-action-card" bordered={false}>
+          <Card className="stat-card stat-action-card" variant="borderless">
             <div className="stat-action-copy">
               <span className="stat-action-icon"><MessageOutlined /></span>
               <div>
@@ -121,7 +121,7 @@ export const DashboardPage = () => {
             </Button>
           </Space>
         </div>
-        <Card className="table-card" bordered={false}>
+        <Card className="table-card" variant="borderless">
           {documentRows.length > 0 ? (
             <Table
               columns={[

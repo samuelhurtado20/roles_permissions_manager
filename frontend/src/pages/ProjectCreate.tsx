@@ -32,7 +32,7 @@ export const ProjectCreatePage = () => {
           Crea un espacio para organizar usuarios, documentos y conversaciones.
         </Typography.Text>
       </div>
-      <Card className="form-card" bordered={false}>
+      <Card className="form-card" variant="borderless">
       <Form form={form} layout="vertical" onFinish={onFinish}>
         <Form.Item
           label="Nombre del proyecto"

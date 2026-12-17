@@ -69,7 +69,7 @@ export const ChatPage = () => {
           </Typography.Text>
         </div>
       </div>
-      <Card className="chat-card" bordered={false}>
+      <Card className="chat-card" variant="borderless">
         <div aria-live="polite" className="chat-conversation">
           {messages.length === 0 ? (
             <Empty

@@ -41,7 +41,7 @@ export const OpenAIPage = () => {
         </div>
         {user && <Typography.Text type="secondary">Sesión: {user.name}</Typography.Text>}
       </div>
-      <Card className="form-card" bordered={false}>
+      <Card className="form-card" variant="borderless">
         <div className="openai-composer">
           <Input.TextArea
             autoSize={{ minRows: 4, maxRows: 8 }}

@@ -42,7 +42,7 @@ export const LoginPage = () => {
 
   return (
     <main className="login-page">
-      <Card className="login-card" bordered={false}>
+      <Card className="login-card" variant="borderless">
         <div className="login-brand">
           <span className="login-brand-mark">U</span>
           <span>UBV <strong>RAG</strong></span>

@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { PlusOutlined } from "@ant-design/icons";
 import { usersApi } from "../api";
 import { Button, Empty, Typography } from "antd";
-import type { User, UserCreate } from "../types";
+import type { User } from "../types";
 
 export const UsersPage = () => {
   const navigate = useNavigate();
