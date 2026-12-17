@@ -8,6 +8,7 @@ from openai import AsyncOpenAI
 from openai import APIError, APITimeoutError, RateLimitError
 
 from app.core.config import settings
+from app.core.system_prompt import SYSTEM_PROMPT
 
 logger = __import__("logging").getLogger("openai_client")
 
@@ -92,7 +93,16 @@ class OpenAIClient:
         try:
             response = await self.client.chat.completions.create(
                 model=settings.OPENAI_MODEL,
-                messages=[{"role": "user", "content": prompt}],
+                messages=[
+                    {
+                        "role": "system",
+                        "content": SYSTEM_PROMPT.replace(
+                            "{{contexto_recuperado}}",
+                            "No hay fragmentos recuperados disponibles.",
+                        ),
+                    },
+                    {"role": "user", "content": prompt},
+                ],
                 max_tokens=max_tokens,
             )
             self.circuit_breaker.record_success()
