@@ -17,6 +17,16 @@ class TestChatAPIContract:
         from app.main import app
         return TestClient(app)
 
+    def test_api_schema_does_not_expose_database_session(self, client):
+        """Database dependencies must not appear as query parameters."""
+        schema = client.get("/openapi.json").json()
+
+        for path_item in schema["paths"].values():
+            for operation in path_item.values():
+                assert "db_session" not in {
+                    parameter["name"] for parameter in operation.get("parameters", [])
+                }
+
     def test_post_chat_returns_201_on_cache_miss(self, client):
         """Test: Novel question returns 201 with openai_api source."""
         pass

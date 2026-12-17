@@ -52,7 +52,6 @@ def decode_access_token(token: str) -> Optional[dict]:
 
 def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(HTTPBearer()),
-    db_session=None,
 ) -> User:
     """Extract and validate the current user from JWT token.
 
