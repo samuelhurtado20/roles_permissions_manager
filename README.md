@@ -91,6 +91,12 @@ Open `http://localhost:5173`. The frontend starts without the backend, but API
 features require a reachable backend. Set `VITE_API_BASE_URL` in `frontend/.env`
 to change the browser-facing API URL; it defaults to `http://localhost:8000`.
 
+For Railway, deploy the frontend using its Dockerfile. The server listens on
+Railway's `PORT`, or 5173 when `PORT` is unset, and accepts the hostname in
+`RAILWAY_PUBLIC_DOMAIN`. For a custom domain, set `FRONTEND_ALLOWED_HOST` to
+that hostname without the scheme or port. Set `VITE_API_BASE_URL` to the
+public backend URL.
+
 ## Features
 
 - **FastAPI** web framework with automatic OpenAPI documentation
