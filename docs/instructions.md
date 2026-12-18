@@ -48,10 +48,12 @@ The project uses `requirements.txt` with the following key packages:
 
 ```bash
 git clone <repository-url>
-cd openrouter
+cd rag_ubv
 ```
 
 ### 2. Create and Activate Virtual Environment
+
+Run these commands from the `backend` directory.
 
 **On Windows (PowerShell):**
 
@@ -80,9 +82,10 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 4. Install PostgreSQL
+### 4. PostgreSQL
 
-If not using Docker:
+Railway PostgreSQL with `pgvector` can be used without installing a local
+database. The following local installation is optional:
 
 **On Windows:**
 
@@ -108,7 +111,7 @@ sudo apt-get install postgresql postgresql-contrib
 sudo service postgresql start
 ```
 
-### 5. Initialize the Database
+### 5. Initialize a Local Database (Optional)
 
 ```sql
 CREATE DATABASE fastapi_db;
@@ -120,11 +123,13 @@ GRANT ALL PRIVILEGES ON DATABASE fastapi_db TO postgres;
 
 ### 1. Copy Environment Example
 
+From the `backend` directory:
+
 ```bash
 cp .env.example .env
 ```
 
-### 2. Edit `.env` File
+### 2. Edit `backend/.env`
 
 Required environment variables:
 
@@ -171,6 +176,9 @@ RATE_LIMIT_WINDOW=300
 
 ## Database Migrations
 
+Run the following commands from the `backend` directory. Back up an existing
+database and review its migration state before upgrading or rolling back.
+
 ### 1. Run Migrations to Apply Schema
 
 ```bash
@@ -211,6 +219,8 @@ alembic downgrade -1
 ## Running the Application
 
 ### 1. Start the Development Server
+
+Run from the `backend` directory:
 
 ```bash
 uvicorn app.main:app --reload
@@ -367,64 +377,35 @@ pytest -v --tb=short
 
 ## Docker Development
 
-### 1. Build Docker Image
+The frontend and backend are independent Compose projects. Neither starts a
+database; configure `backend/.env` to connect to Railway PostgreSQL with
+pgvector.
 
-```bash
-docker build -t openrouter .
+### Backend
+
+From the `backend` directory:
+
+```powershell
+docker compose up --build
 ```
 
-### 2. Run with Docker Compose
+Before running migrations against an existing database, back it up and review
+its current migration state:
 
-```bash
-docker-compose up --build
+```powershell
+docker compose run --rm app alembic upgrade head
 ```
 
-### 3. Dockerfile Overview
+### Frontend
 
-The Dockerfile:
+From the `frontend` directory:
 
-- Uses `python:3.14-slim` as base
-- Sets working directory to `/app`
-- Installs system dependencies (libpq for PostgreSQL)
-- Copies requirements and installs Python packages
-- Copies application code
-- Exposes port 8000
-- Runs `uvicorn app.main:app --reload`
-
-### 4. Docker Compose Services
-
-```yaml
-services:
-  app:
-    build: .
-    ports:
-      - "8000:8000"
-    environment:
-      - DATABASE_URL=postgresql+psycopg2://postgres:postgres@db:5432/fastapi_db
-      - OPENAI_API_KEY=${OPENAI_API_KEY}
-      - SECRET_KEY=${SECRET_KEY}
-    depends_on:
-      - db
-
-  db:
-    image: postgres:15
-    environment:
-      POSTGRES_DB: fastapi_db
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
+```powershell
+docker compose up --build
 ```
 
-### 5. Running Migrations in Docker
-
-```bash
-docker-compose exec alembic alembic upgrade head
-```
-
-Or use a dedicated migration container.
+Set `VITE_API_BASE_URL` in `frontend/.env` when the browser must connect to a
+backend URL other than `http://localhost:8000`.
 
 ## Semantic Cache Feature
 
@@ -493,7 +474,7 @@ Verify `EMBEDDING_DIMENSIONS` matches the embedding model output. `text-embeddin
 
 **Issue: Rate limiting 429 errors**
 
-Reduce request frequency or increase `RATE_LIMIT_REQUESTS`/`RATE_LIMIT_WINDOW` in `.env`.
+Reduce request frequency or increase `RATE_LIMIT_REQUESTS`/`RATE_LIMIT_WINDOW` in `backend/.env`.
 
 **Issue: Circuit breaker opens (503 errors)**
 
@@ -502,63 +483,25 @@ Check OpenAI API connectivity and rate limits. Circuit breaker automatically rec
 ## Project Structure Overview
 
 ```
-openrouter/
-├── app/                          # Application source code
-│   ├── api/                      # API routes and dependencies
-│   │   ├── deps.py               # Dependency providers (get_db, etc.)
-│   │   └── routes/               # API endpoint routers
-│   │       ├── __init__.py
-│   │       ├── users.py          # User management (CRUD, auth)
-│   │       ├── openai.py         # OpenAI integration endpoints
-│   │       └── chat.py           # **Semantic cache chat endpoints**
-│   ├── core/                     # Core configuration
-│   │   ├── __init__.py
-│   │   └── config.py             # pydantic-settings BaseSettings
-│   ├── db/                       # Database configuration
-│   │   ├── __init__.py
-│   │   └── session.py            # SQLAlchemy engine, session maker, get_db
-│   ├── models/                   # SQLAlchemy ORM models
-│   │   ├── __init__.py           # Package init + model imports
-│   │   ├── user.py               # User model (id, email, role, chat_records)
-│   │   ├── chat.py               # **ChatRecord model with pgvector**
-│   │   ├── role.py               # Role model
-│   │   └── permission.py         # Permission model
-│   ├── schemas/                  # Pydantic validation schemas
-│   │   ├── __init__.py
-│   │   ├── user.py               # User schemas (UserCreate, UserOut)
-│   │   ├── chat.py               # **ChatRequest, ChatResponse, ChatHistoryResponse**
-│   │   ├── role.py               # Role schemas
-│   │   └── permission.py         # Permission schemas
-│   ├── services/                 # Business logic services
-│   │   ├── __init__.py
-│   │   ├── openai_service.py     # Basic OpenAI wrapper
-│   │   ├── openai_client.py      # **Circuit breaker wrapper**
-│   │   └── chat.py               # **ChatService with caching logic**
-│   ├── main.py                   # FastAPI app factory + entry point
-│   └── __init__.py
-├── alembic/                      # Database migrations
-│   ├── versions/                 # Migration files
-│   │   ├── 0001_initial_schema.py
-│   │   └── 0002_semantic_cache_chat_schema.py
-│   ├── env.py                    # Alembic environment config
-│   └── alembic.ini
-├── docs/                         # **Documentation**
-│   └── instructions.md           # **This file** — how to run the project
-│   └── *.md                      # Additional docs
-├── specs/                        # Feature specifications
-│   └── 001-semantic-cache-chat/
-│       ├── plan.md               # Task execution plan
-│       ├── spec.md               # Feature specification
-│       ├── data-model.md         # Entity-relationship diagrams
-│       ├── contracts/            # API specifications
-│       │   └── chat-api.md
-│       ├── quickstart.md         # Validation commands
-│       ├── research.md           # Technical decisions
-│       └── tasks.md              # **All Phase 1-10 tasks** (all checked complete)
-├── .env                        # Local environment variables
-├── .env.example                # Example environment variables
-├── requirements.txt              # Python dependencies
-├── .gitignore                    # Git ignore rules
-├── README.md                     # Project overview
-└── specs/001-semantic-cache-chat/tasks.md  # Feature task list
+rag_ubv/
+├── backend/
+│   ├── app/                      # FastAPI application
+│   ├── alembic/                  # Database migrations
+│   ├── tests/
+│   ├── ubv_docs/
+│   ├── .env.example
+│   ├── .gitignore
+│   ├── Dockerfile
+│   ├── docker-compose.yml
+│   ├── .env.example
+│   ├── .gitignore
+│   └── requirements.txt
+├── frontend/
+│   ├── src/                      # React application
+│   ├── Dockerfile
+│   ├── docker-compose.yml
+│   └── package.json
+├── docs/
+├── specs/
+└── README.md
 ```

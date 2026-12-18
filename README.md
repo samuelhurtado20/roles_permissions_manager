@@ -31,45 +31,65 @@ The semantic cache feature is automatically included after running the Phase 1-1
 
 ```
 rag_ubv/
-├── backend/              # FastAPI, migrations, tests, and UBV documents
+├── backend/              # Independent FastAPI project
 │   ├── app/
 │   ├── alembic/
 │   ├── tests/
 │   ├── ubv_docs/
+│   ├── Dockerfile
+│   ├── docker-compose.yml
+│   ├── .env.example
+│   ├── .gitignore
 │   ├── alembic.ini
 │   └── requirements.txt
-├── Dockerfile
-├── frontend/             # React frontend
+├── frontend/             # Independent React project
+│   ├── Dockerfile
+│   ├── docker-compose.yml
+│   ├── .env.example
+│   └── .gitignore
 ├── docs/                 # Project documentation
 ├── specs/                # Feature specifications and task tracking
-├── .env                  # Local environment variables
-├── .env.example          # Example environment variables
-├── docker-compose.yml
 └── README.md
 ```
 
 ## Run locally
 
-Install the backend dependencies, then start the API from the `backend` folder:
+The frontend and backend start independently. PostgreSQL runs externally, for
+example on Railway, and must support the `pgvector` extension. No database
+container is started by either project.
+
+### Backend
+
+Create `backend/.env` from `backend/.env.example`, then set `DATABASE_URL` to
+the Railway PostgreSQL connection string and configure the other secrets.
+Railway's `postgres://` URLs are supported.
 
 ```powershell
-python -m pip install -r requirements.txt
-python -m uvicorn app.main:app --reload --env-file ..\.env
+cd backend
+docker compose up --build
 ```
 
-Run these commands after changing the current directory to `backend`. The API command reads environment variables from the root `.env` file.
+The API is available at `http://localhost:8000`. The backend still needs access
+to the configured database. Before applying migrations to an existing database,
+back it up and review its migration state; then run from `backend`:
 
-To run the frontend and API with Docker, create `backend/.env` using the
-variables in `.env.example`, and set `DATABASE_URL` to your PostgreSQL
-connection string. Railway's `postgres://` URLs are supported. After backing up
-the database and reviewing its migration state, run
-`docker compose run --rm --no-deps app alembic upgrade head`, then run
-`docker compose up --build` from the repository root (or `backend`). Open
-`http://localhost:5173`; the API is available at `http://localhost:8000`.
-Set `VITE_API_BASE_URL` in the root `.env` to override the browser-facing API
-URL, for example when using a tunnel. The optional local PostgreSQL service can
-be started with `docker compose --profile local-db up -d db`; for that service,
-set `DATABASE_URL` in `backend/.env` to the `db` URL from `.env.example`.
+```powershell
+docker compose run --rm app alembic upgrade head
+```
+
+### Frontend
+
+Create `frontend/.env` from `frontend/.env.example`, then from a separate
+terminal run:
+
+```powershell
+cd frontend
+docker compose up --build
+```
+
+Open `http://localhost:5173`. The frontend starts without the backend, but API
+features require a reachable backend. Set `VITE_API_BASE_URL` in `frontend/.env`
+to change the browser-facing API URL; it defaults to `http://localhost:8000`.
 
 ## Features
 
@@ -78,7 +98,7 @@ set `DATABASE_URL` in `backend/.env` to the `db` URL from `.env.example`.
 - **OpenAI API** integration for text generation and embeddings
 - **User authentication** system with password hashing and JWT tokens
 - **Semantic cache** with vector similarity search for instant cached responses
-- **UBV document ingestion (RAG)**: batch pipeline over `backend/ubv_docs/raw/` → `backend/ubv_docs/processed/` with SHA-256 dedup, PyMuPDF extraction, article-aware chunking (`tiktoken`), batched embeddings and pgvector storage (HNSW cosine + Spanish GIN full-text indexes); requires `pgvector/pgvector:pg15` for the `db` service in `docker-compose.yml`
+- **UBV document ingestion (RAG)**: batch pipeline over `backend/ubv_docs/raw/` → `backend/ubv_docs/processed/` with SHA-256 dedup, PyMuPDF extraction, article-aware chunking (`tiktoken`), batched embeddings and PostgreSQL with pgvector storage.
 - **Role-based access control** (ADMIN, STANDARD, GUEST, AUDITOR)
 - **Rate limiting** (configurable per-user sliding window)
 - **Circuit breaker** pattern for OpenAI API resilience
